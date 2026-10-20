@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChurchDB — Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>⛪ ChurchDB — Admin</h1>
+    <nav>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Stats -->
+    <div class="grid cols-3" id="stats"></div>
+
+    <!-- Tabs -->
+    <div class="tabs" style="margin-top:24px">
+      <button class="active" data-tab="payments" onclick="showTab('payments', this)">💰 Payments</button>
+      <button data-tab="members" onclick="showTab('members', this)">👥 Members</button>
+      <button data-tab="add" onclick="showTab('add', this)">➕ Add Member</button>
+      <button data-tab="record" onclick="showTab('record', this)">📝 Record Payment</button>
+      <button data-tab="audit" onclick="showTab('audit', this)">🛡 Audit Log</button>
+    </div>
+
+    <!-- Payments -->
+    <div id="tab-payments" class="card">
+      <h2>All Payments</h2>
+      <label for="filterMember" style="max-width:320px">Filter by member</label>
+      <select id="filterMember" onchange="renderPayments()" style="max-width:320px">
+        <option value="">All members</option>
+      </select>
+      <div id="paymentsTable"></div>
+    </div>
+
+    <!-- Members -->
+    <div id="tab-members" class="card hidden">
+      <h2>Members</h2>
+      <div id="membersTable"></div>
+    </div>
+
+    <!-- Add member -->
+    <div id="tab-add" class="card hidden">
+      <h2>Add New Member</h2>
+      <div id="addMsg" class="msg"></div>
+      <form id="addMemberForm" class="grid cols-2">
+        <div>
+          <label for="mName">Full name</label>
+          <input id="mName" required>
+        </div>
+        <div>
+          <label for="mEmail">Email (used to log in)</label>
+          <input id="mEmail" type="email" required>
+        </div>
+        <div>
+          <label for="mPhone">Phone</label>
+          <input id="mPhone" required>
+        </div>
+        <div>
+          <label for="mPledge">Monthly pledge (KES)</label>
+          <input id="mPledge" type="number" min="0" required>
+        </div>
+        <div>
+          <label for="mPass">Temp password</label>
+          <input id="mPass" required placeholder="e.g. member123">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn" type="submit">Add Member</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Record payment -->
+    <div id="tab-record" class="card hidden">
+      <h2>Record a Payment</h2>
+      <div id="payMsg" class="msg"></div>
+      <form id="payForm" class="grid cols-2">
+        <div>
+          <label for="pMember">Member</label>
+          <select id="pMember" required></select>
+        </div>
+        <div>
+          <label for="pAmount">Amount (KES)</label>
+          <input id="pAmount" type="number" min="1" required>
+        </div>
+        <div>
+          <label for="pType">Type</label>
+          <select id="pType">
+            <option>Tithe</option><option>Offering</option>
+            <option>Building Fund</option><option>Thanksgiving</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="pMethod">Method</label>
+          <select id="pMethod">
+            <option>Cash</option><option>M-Pesa</option><option>Bank</option><option>Card</option>
+          </select>
+        </div>
+        <div>
+          <label for="pDate">Date</label>
+          <input id="pDate" type="date" required>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn" type="submit">Save Payment</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Audit -->
+    <div id="tab-audit" class="card hidden">
+      <h2>Audit Log</h2>
+      <div id="auditTable"></div>
+    </div>
+  </div>
+
+  <footer>ChurchDB — demo build (data stored locally in your browser)</footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
