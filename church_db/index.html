@@ -26,23 +26,21 @@
       </p>
     </div>
   </div>
-  <script src="js/db.js"></script>
+  <script src="db.js"></script>
   <script>
-    document.getElementById("loginForm").addEventListener("submit", e => {
+    document.getElementById("loginForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const data = DB.load();
       const email = document.getElementById("email").value.trim().toLowerCase();
       const pass = document.getElementById("password").value;
-      const user = data.users.find(u => u.email === email && u.password === pass);
       const msg = document.getElementById("msg");
-      if (!user) {
+      try {
+        const result = await API.login(email, pass);
+        Session.set(result.user, result.token);
+        window.location.href = result.user.role === "admin" ? "admin.html" : "member.html";
+      } catch (error) {
         msg.className = "msg err";
-        msg.textContent = "Invalid email or password.";
-        return;
+        msg.textContent = error.message;
       }
-      Session.set(user);
-      DB.log("LOGIN", user.email);
-      window.location.href = user.role === "admin" ? "admin.html" : "member.html";
     });
   </script>
 </body>
