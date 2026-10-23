@@ -74,6 +74,17 @@ const server = http.createServer(async (req, res) => {
         const token = crypto.randomBytes(32).toString('hex'); sessions.set(token, user);
         return send(res, 200, { token, user: { id: user.id, email: user.email, role: user.role, memberId: user.memberId } });
       }
+      if (req.method === 'POST' && url.pathname === '/api/register') {
+        const data = read();
+        const input = await body(req); const email = String(input.email || '').trim().toLowerCase();
+        if (data.users.some(x => x.email === email)) return send(res, 409, { error: 'That email is already registered.' });
+        if (!input.name || !email || !input.password || !input.phone || !Number.isFinite(Number(input.pledge))) return send(res, 400, { error: 'Complete all fields.' });
+        const member = { id: Math.max(0, ...data.members.map(x => x.id)) + 1, name: String(input.name).trim(), email, phone: String(input.phone).trim(), joinDate: new Date().toISOString().slice(0, 10), status: 'active', pledge: Number(input.pledge) };
+        const u = { id: Math.max(0, ...data.users.map(x => x.id)) + 1, email, password: input.password, role: 'member', memberId: member.id };
+        data.members.push(member); data.users.push(u); audit(data, u, 'REGISTER', `${member.name} <${email}>`); write(data);
+        const token = crypto.randomBytes(32).toString('hex'); sessions.set(token, u);
+        return send(res, 201, { token, user: { id: u.id, email: u.email, role: u.role, memberId: u.memberId } });
+      }
       const user = userFor(req);
       if (!user) return send(res, 401, { error: 'Please sign in again.' });
       if (req.method === 'POST' && url.pathname === '/api/logout') {

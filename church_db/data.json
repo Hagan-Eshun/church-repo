@@ -20,6 +20,20 @@
       "password": "member123",
       "role": "member",
       "memberId": 2
+    },
+    {
+      "id": 4,
+      "email": "hehjjdhane7889@gmail.com",
+      "password": "my2w@UU",
+      "role": "member",
+      "memberId": 4
+    },
+    {
+      "id": 5,
+      "email": "haganebenezer78@gmail.com",
+      "password": "my password",
+      "role": "member",
+      "memberId": 5
     }
   ],
   "members": [
@@ -49,6 +63,24 @@
       "joinDate": "2024-06-10",
       "status": "active",
       "pledge": 3000
+    },
+    {
+      "id": 4,
+      "name": "Raymond Tetteh",
+      "email": "hehjjdhane7889@gmail.com",
+      "phone": "0549252808",
+      "joinDate": "2026-10-23",
+      "status": "active",
+      "pledge": 131
+    },
+    {
+      "id": 5,
+      "name": "Hagan Eshun Ebenezer",
+      "email": "haganebenezer78@gmail.com",
+      "phone": "0598399604",
+      "joinDate": "2026-10-23",
+      "status": "active",
+      "pledge": 0
     }
   ],
   "contributions": [
@@ -80,15 +112,6 @@
       "enteredBy": "admin"
     },
     {
-      "id": 4,
-      "memberId": 2,
-      "amount": 1500,
-      "type": "Building Fund",
-      "method": "M-Pesa",
-      "date": "2026-09-15",
-      "enteredBy": "admin"
-    },
-    {
       "id": 5,
       "memberId": 3,
       "amount": 3000,
@@ -99,13 +122,56 @@
     },
     {
       "id": 6,
-      "memberId": 1,
-      "amount": 5000,
+      "memberId": 4,
+      "amount": 60,
       "type": "Tithe",
-      "method": "M-Pesa",
-      "date": "2026-10-01",
-      "enteredBy": "admin"
+      "method": "Cash",
+      "date": "2026-10-23",
+      "enteredBy": "admin@church.com"
     }
   ],
-  "audit": []
+  "audit": [
+    {
+      "ts": "2026-10-23T12:49:32.862Z",
+      "action": "DELETE_PAYMENT",
+      "detail": "Payment 6 deleted",
+      "by": "admin@church.com"
+    },
+    {
+      "ts": "2026-10-23T12:49:36.406Z",
+      "action": "DELETE_PAYMENT",
+      "detail": "Payment 4 deleted",
+      "by": "admin@church.com"
+    },
+    {
+      "ts": "2026-10-23T12:51:26.588Z",
+      "action": "ADD_MEMBER",
+      "detail": "Raymond Tetteh <hehjjdhane7889@gmail.com>",
+      "by": "admin@church.com"
+    },
+    {
+      "ts": "2026-10-23T12:52:35.096Z",
+      "action": "MEMBER_STATUS",
+      "detail": "Raymond Tetteh -> inactive",
+      "by": "admin@church.com"
+    },
+    {
+      "ts": "2026-10-23T12:52:54.440Z",
+      "action": "ADD_PAYMENT",
+      "detail": "Raymond Tetteh - KES 60 (Tithe)",
+      "by": "admin@church.com"
+    },
+    {
+      "ts": "2026-10-23T12:53:20.249Z",
+      "action": "MEMBER_STATUS",
+      "detail": "Raymond Tetteh -> active",
+      "by": "admin@church.com"
+    },
+    {
+      "ts": "2026-10-23T13:28:56.829Z",
+      "action": "REGISTER",
+      "detail": "Hagan Eshun Ebenezer <haganebenezer78@gmail.com>",
+      "by": "haganebenezer78@gmail.com"
+    }
+  ]
 }

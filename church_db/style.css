@@ -48,3 +48,10 @@ label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
 .tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .hidden{display:none}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+
+.password-container{position:relative;margin-bottom:10px}
+.password-container input{margin-bottom:0;padding-right:38px}
+.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:4px}
+.password-toggle:hover{color:var(--primary)}
+.password-toggle:focus-visible{outline:2px solid var(--accent)}
+.password-toggle svg{display:block;width:18px;height:18px;pointer-events:none}

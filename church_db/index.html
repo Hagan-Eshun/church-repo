@@ -16,18 +16,30 @@
         <label for="email">Email</label>
         <input type="email" id="email" required placeholder="you@church.com">
         <label for="password">Password</label>
-        <input type="password" id="password" required placeholder="••••••••">
+        <div class="password-container"><input type="password" id="password" required placeholder="••••••••"><button type="button" class="password-toggle" onclick="togglePw('password',this)" aria-label="Toggle password visibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <button class="btn" type="submit" style="width:100%">Login</button>
       </form>
-      <p style="margin-top:14px;font-size:.82rem;color:var(--muted)">
-        <strong>Demo accounts</strong><br>
-        Admin: admin@church.com / admin123<br>
-        Member: john@church.com / member123
-      </p>
+      <p style="margin-top:12px;font-size:.82rem"><a href="#" id="showRegister">First time? Register here</a></p>
+      <form id="registerForm" style="display:none">
+        <label for="rname">Name</label>
+        <input id="rname" required placeholder="Full name">
+        <label for="remail">Email</label>
+        <input type="email" id="remail" required placeholder="you@church.com">
+        <label for="rphone">Phone</label>
+        <input id="rphone" required placeholder="07xx xxx xxx">
+        <label for="rpledge">Monthly pledge</label>
+        <input type="number" id="rpledge" placeholder="optional">
+        <label for="rpassword">Password</label>
+        <div class="password-container"><input type="password" id="rpassword" required placeholder="••••••••"><button type="button" class="password-toggle" onclick="togglePw('rpassword',this)" aria-label="Toggle password visibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <button class="btn" type="submit" style="width:100%">Register</button>
+      </form>
+      <p style="margin-top:12px;font-size:.82rem;display:none" id="showLoginWrap"><a href="#" id="showLogin">Already have account? Sign in</a></p>
+ 
     </div>
   </div>
   <script src="db.js"></script>
   <script>
+    function togglePw(id, btn) { const i=document.getElementById(id); if(i.type==='password'){i.type='text';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';}else{i.type='password';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';} }
     document.getElementById("loginForm").addEventListener("submit", async e => {
       e.preventDefault();
       const email = document.getElementById("email").value.trim().toLowerCase();
@@ -37,6 +49,21 @@
         const result = await API.login(email, pass);
         Session.set(result.user, result.token);
         window.location.href = result.user.role === "admin" ? "admin.html" : "member.html";
+      } catch (error) {
+        msg.className = "msg err";
+        msg.textContent = error.message;
+      }
+      
+    });
+    document.getElementById("showRegister").addEventListener("click", e => { e.preventDefault(); document.getElementById("loginForm").style.display='none'; document.getElementById("showRegister").parentElement.style.display='none'; document.getElementById("registerForm").style.display='block'; document.getElementById("showLoginWrap").style.display='block'; });
+    document.getElementById("showLogin").addEventListener("click", e => { e.preventDefault(); document.getElementById("registerForm").style.display='none'; document.getElementById("showLoginWrap").style.display='none'; document.getElementById("loginForm").style.display='block'; document.getElementById("showRegister").parentElement.style.display='block'; });
+    document.getElementById("registerForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const msg = document.getElementById("msg");
+      try {
+        const result = await API.register({ name: document.getElementById("rname").value.trim(), email: document.getElementById("remail").value.trim().toLowerCase(), phone: document.getElementById("rphone").value.trim(), pledge: Number(document.getElementById("rpledge").value), password: document.getElementById("rpassword").value });
+        Session.set(result.user, result.token);
+        window.location.href = "member.html";
       } catch (error) {
         msg.className = "msg err";
         msg.textContent = error.message;

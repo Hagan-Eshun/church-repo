@@ -12,6 +12,7 @@ const API = {
     return value;
   },
   login(email, password) { return this.request('/login', { method: 'POST', body: JSON.stringify({ email, password }) }); },
+  register(value) { return this.request('/register', { method: 'POST', body: JSON.stringify(value) }); },
   admin() { return this.request('/admin'); },
   member() { return this.request('/member'); },
   addMember(value) { return this.request('/members', { method: 'POST', body: JSON.stringify(value) }); },
