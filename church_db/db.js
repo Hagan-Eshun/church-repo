@@ -1,9 +1,12 @@
+const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname) && window.location.port !== '3000'
+  ? `${window.location.protocol}//${window.location.hostname}:3000/api`
+  : '/api';
 const API = {
   token: () => localStorage.getItem('churchToken'),
   async request(path, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (this.token()) headers.Authorization = `Bearer ${this.token()}`;
-    const response = await fetch(`/api${path}`, { ...options, headers });
+    const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
     const value = await response.json();
     if (!response.ok) { if (response.status === 401) Session.clear(); throw new Error(value.error || 'Request failed'); }
     return value;

@@ -2,12 +2,16 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "ChurchDB: Start website",
+      "label": "ChurchDB: Start API",
       "type": "process",
       "command": "node",
       "args": ["server.js"],
       "options": {
         "cwd": "${workspaceFolder}\\church_db"
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
       },
       "isBackground": true,
       "problemMatcher": {

@@ -36,6 +36,14 @@ function send(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(value));
 }
+function setApiCors(req, res) {
+  const origin = req.headers.origin || '';
+  if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return;
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Vary', 'Origin');
+}
 function body(req) {
   return new Promise((resolve, reject) => {
     let raw = ''; req.on('data', chunk => raw += chunk);
@@ -53,6 +61,11 @@ function audit(data, user, action, detail) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname.startsWith('/api/')) {
+    setApiCors(req, res);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      return res.end();
+    }
     try {
       if (req.method === 'POST' && url.pathname === '/api/login') {
         const { email = '', password = '' } = await body(req);
