@@ -1,6 +1,7 @@
-const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname) && window.location.port !== '3000'
-  ? `${window.location.protocol}//${window.location.hostname}:3000/api`
-  : '/api';
+const API_BASE = window.API_BASE || (
+  window.location.pathname.replace(/\/[^/]*$/, '') + '/api'
+);
+
 const API = {
   token: () => localStorage.getItem('churchToken'),
   async request(path, options = {}) {
@@ -8,7 +9,10 @@ const API = {
     if (this.token()) headers.Authorization = `Bearer ${this.token()}`;
     const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
     const value = await response.json();
-    if (!response.ok) { if (response.status === 401) Session.clear(); throw new Error(value.error || 'Request failed'); }
+    if (!response.ok) {
+      if (response.status === 401) Session.clear();
+      throw new Error(value.error || 'Request failed');
+    }
     return value;
   },
   login(email, password) { return this.request('/login', { method: 'POST', body: JSON.stringify({ email, password }) }); },
@@ -21,6 +25,7 @@ const API = {
   deleteContribution(id) { return this.request(`/contributions/${id}`, { method: 'DELETE' }); },
   logout() { return this.request('/logout', { method: 'POST' }); }
 };
+
 const Session = {
   get() { try { return JSON.parse(localStorage.getItem('churchSession') || 'null'); } catch { return null; } },
   set(user, token) { localStorage.setItem('churchSession', JSON.stringify(user)); localStorage.setItem('churchToken', token); },
@@ -31,5 +36,6 @@ const Session = {
     return user;
   }
 };
-const fmt = n => 'KES ' + Number(n).toLocaleString();
+
+const fmt = n => 'KES ' + Number(n || 0).toLocaleString();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172b3a">
+  <title>Member Portal — Living Word Sanctuary</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="portal-page">
+  <header class="site-header">
+    <h1>⛪ Living Word Sanctuary</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#welcome">Our church</a>
+    </nav>
+  </header>
+
+  <main class="portal-main">
+    <section class="login-panel portal-panel" aria-label="Church account access">
+      <div class="signin-tabs" role="tablist" aria-label="Choose sign-in type">
+        <button type="button" id="memberTab" role="tab" aria-selected="true" aria-controls="memberPanel">Member sign in</button>
+        <button type="button" id="adminTab" role="tab" aria-selected="false" aria-controls="adminPanel">Admin sign in</button>
+      </div>
+      <div id="msg" class="msg" role="alert" aria-live="polite"></div>
+
+      <div id="memberPanel" role="tabpanel" aria-labelledby="memberTab">
+        <h2 id="login-title">Welcome back</h2>
+        <p class="panel-intro">Sign in to access your church member account.</p>
+        <form id="loginForm">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="you@church.com" autocomplete="username">
+          <label for="password">Password</label>
+          <div class="password-container"><input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password"><button type="button" class="password-toggle" onclick="togglePw('password',this)" aria-label="Toggle password visibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <button class="btn form-submit" type="submit">Sign in as member</button>
+        </form>
+        <p class="register-link" id="registerLinkWrap"><a href="#register" id="showRegister">New to the portal? Create an account</a></p>
+      </div>
+
+      <div id="adminPanel" role="tabpanel" aria-labelledby="adminTab" hidden>
+        <h2>Administrator access</h2>
+        <p class="panel-intro">Sign in to monitor members and church finances.</p>
+        <form id="adminLoginForm">
+          <label for="adminEmail">Administrator email</label>
+          <input type="email" id="adminEmail" required placeholder="admin@church.com" autocomplete="username">
+          <label for="adminPassword">Password</label>
+          <div class="password-container"><input type="password" id="adminPassword" required placeholder="Enter your password" autocomplete="current-password"><button type="button" class="password-toggle" onclick="togglePw('adminPassword',this)" aria-label="Toggle password visibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <button class="btn form-submit" type="submit">Sign in as administrator</button>
+        </form>
+      </div>
+
+      <form id="registerForm" hidden>
+        <h2>Join our family</h2>
+        <p class="panel-intro">Create your member account to get connected.</p>
+        <label for="rname">Name</label>
+        <input id="rname" required placeholder="Full name" autocomplete="name">
+        <label for="remail">Email</label>
+        <input type="email" id="remail" required placeholder="you@church.com" autocomplete="email">
+        <label for="rphone">Phone</label>
+        <input id="rphone" required placeholder="07xx xxx xxx" autocomplete="tel">
+        <label for="rpledge">Monthly pledge</label>
+        <input type="number" id="rpledge" placeholder="Optional" min="0">
+        <label for="rpassword">Password</label>
+        <div class="password-container"><input type="password" id="rpassword" required placeholder="Create a password" autocomplete="new-password"><button type="button" class="password-toggle" onclick="togglePw('rpassword',this)" aria-label="Toggle password visibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <button class="btn form-submit" type="submit">Create account</button>
+      </form>
+      <p class="register-link" id="showLoginWrap" hidden><a href="#member" id="showLogin">Already have an account? Sign in</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>Living Word Sanctuary · Here We Serve The Lord With Gladness.</p></footer>
+
+  <script src="db.js"></script>
+  <script>
+    function togglePw(id, btn) { const i=document.getElementById(id); if(i.type==='password'){i.type='text';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';}else{i.type='password';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';} }
+    function showMessage(text) {
+      const msg = document.getElementById("msg");
+      msg.className = "msg err";
+      msg.textContent = text;
+    }
+    async function signIn(email, password, role) {
+      const msg = document.getElementById("msg");
+      msg.className = "msg";
+      msg.textContent = "";
+      try {
+        const result = await API.login(email.trim().toLowerCase(), password);
+        if (result.user.role !== role) {
+          showMessage(role === "admin" ? "This account does not have administrator access." : "Administrators should use the Admin sign in tab.");
+          return;
+        }
+        Session.set(result.user, result.token);
+        window.location.href = role === "admin" ? "admin.html" : "member.html";
+      } catch (error) {
+        showMessage(error.message);
+      }
+    }
+    function selectSignInTab(role) {
+      const isAdmin = role === "admin";
+      document.getElementById("memberTab").setAttribute("aria-selected", String(!isAdmin));
+      document.getElementById("adminTab").setAttribute("aria-selected", String(isAdmin));
+      document.getElementById("memberPanel").hidden = isAdmin;
+      document.getElementById("adminPanel").hidden = !isAdmin;
+      document.getElementById("registerForm").hidden = true;
+      document.getElementById("showLoginWrap").hidden = true;
+      document.getElementById("registerLinkWrap").hidden = isAdmin;
+      document.getElementById("msg").className = "msg";
+      document.getElementById("msg").textContent = "";
+    }
+    function showRegistrationForm() {
+      selectSignInTab("member");
+      document.getElementById("memberPanel").hidden = true;
+      document.getElementById("registerForm").hidden = false;
+      document.getElementById("showLoginWrap").hidden = false;
+    }
+    document.getElementById("memberTab").addEventListener("click", () => selectSignInTab("member"));
+    document.getElementById("adminTab").addEventListener("click", () => selectSignInTab("admin"));
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      await signIn(document.getElementById("email").value, document.getElementById("password").value, "member");
+    });
+    document.getElementById("adminLoginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      await signIn(document.getElementById("adminEmail").value, document.getElementById("adminPassword").value, "admin");
+    });
+    document.getElementById("showRegister").addEventListener("click", e => { e.preventDefault(); showRegistrationForm(); });
+    document.getElementById("showLogin").addEventListener("click", e => {
+      e.preventDefault();
+      document.getElementById("registerForm").hidden = true;
+      document.getElementById("showLoginWrap").hidden = true;
+      document.getElementById("memberPanel").hidden = false;
+    });
+    document.getElementById("registerForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const msg = document.getElementById("msg");
+      msg.className = "msg";
+      msg.textContent = "";
+      try {
+        const result = await API.register({ name: document.getElementById("rname").value.trim(), email: document.getElementById("remail").value.trim().toLowerCase(), phone: document.getElementById("rphone").value.trim(), pledge: Number(document.getElementById("rpledge").value), password: document.getElementById("rpassword").value });
+        Session.set(result.user, result.token);
+        window.location.href = "member.html";
+      } catch (error) {
+        showMessage(error.message);
+      }
+    });
+    if (window.location.hash === "#register") showRegistrationForm();
+    else if (window.location.hash === "#admin") selectSignInTab("admin");
+  </script>
+</body>
+</html>

@@ -1,4 +1,10 @@
 RewriteEngine On
+
+# Ensure Authorization header is passed to PHP scripts (required for Bearer auth on Apache/FastCGI)
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+# Route all /api requests to api.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^api/(.*)$ api.php [QSA,L]
+RewriteRule ^api(/.*)?$ api.php [QSA,L]
