@@ -1,0 +1,37 @@
+-- ChurchDB schema for InfinityFree (MySQL)
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('admin','member') NOT NULL DEFAULT 'member',
+  memberId INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS members (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(50),
+  joinDate DATE,
+  status ENUM('active','inactive') DEFAULT 'active',
+  pledge DECIMAL(10,2) DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS contributions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  memberId INT NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  type VARCHAR(100),
+  method VARCHAR(100),
+  date DATE,
+  enteredBy VARCHAR(255),
+  FOREIGN KEY (memberId) REFERENCES members(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
