@@ -203,9 +203,47 @@ body { background: var(--landing-cream); }
 .welcome-card p { color: #66727a; font-size: .9rem; line-height: 1.65; }
 .site-footer { background: var(--landing-ink); color: rgba(255,255,255,.68); padding: 22px 6%; }
 .site-footer p { max-width: 1120px; margin: 0 auto; font-size: .82rem; }
-.portal-page { min-height: 100vh; display: flex; flex-direction: column; }
-.portal-main { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 56px 20px; }
-.portal-panel { width: min(100%, 460px); height: fit-content; }
+.portal-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(216,155,85,.3), transparent 42%),
+    linear-gradient(135deg, #102636 0%, #172b3a 55%, #274d52 100%);
+}
+.portal-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  align-items: center;
+  gap: clamp(36px, 7vw, 90px);
+  padding: 64px 40px;
+}
+.portal-welcome { color: #fff; max-width: 570px; }
+.portal-welcome .eyebrow { color: #f1c895; margin-bottom: 14px; }
+.portal-welcome h2 {
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 1.1;
+  margin-bottom: 18px;
+}
+.portal-welcome-lead { color: rgba(255,255,255,.82); font-size: 1.05rem; line-height: 1.75; }
+.salvation-message {
+  margin-top: 30px;
+  padding: 22px 24px;
+  border-left: 3px solid var(--landing-gold);
+  background: rgba(255,255,255,.08);
+  border-radius: 0 8px 8px 0;
+}
+.salvation-message h3 { color: #f1c895; font-size: 1rem; margin-bottom: 9px; }
+.salvation-message p { color: rgba(255,255,255,.82); font-size: .92rem; line-height: 1.7; }
+.salvation-message .scripture-reference { margin-top: 12px; color: rgba(255,255,255,.66); font-size: .84rem; }
+.portal-panel { width: 100%; max-width: 460px; height: fit-content; }
 @media (max-width: 780px) {
   .site-header { padding: 14px 5%; align-items: flex-start; gap: 12px; flex-direction: column; }
   .site-header nav { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
@@ -214,6 +252,9 @@ body { background: var(--landing-cream); }
   .hero-copy { left: 6%; right: 6%; bottom: 100px; }
   .hero-slide h2 { font-size: clamp(2.5rem, 11vw, 4rem); }
   .login-panel { max-width: 480px; width: 100%; }
+  .portal-main { grid-template-columns: 1fr; gap: 32px; padding: 48px 24px; }
+  .portal-welcome { max-width: 600px; }
+  .portal-panel { justify-self: center; }
   .welcome-cards { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

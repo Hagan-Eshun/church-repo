@@ -7,6 +7,11 @@ $pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'EbenezerEshun';
 $port = getenv('DB_PORT') ?: '3306';
 $charset = 'utf8mb4';
 
+// Set ADMIN_PASSWORD in the PHP server environment; never store it in source control.
+// ADMIN_USERNAME can also be overridden there; its default is the requested admin username.
+$adminUsername = getenv('ADMIN_USERNAME') ?: 'LivingWord@2026';
+$adminPassword = getenv('ADMIN_PASSWORD');
+
 $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=$charset";
 $options = [
   PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

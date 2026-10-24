@@ -66,19 +66,33 @@ $method = $_SERVER['REQUEST_METHOD'];
 // POST /api/login
 if ($method === 'POST' && $route === '/api/login') {
   $b = body();
-  $email = strtolower(trim($b['email'] ?? ''));
+  $identifier = trim($b['email'] ?? '');
   $pass = (string)($b['password'] ?? '');
-  $st = $pdo->prepare('SELECT * FROM users WHERE email=? AND password=?');
-  $st->execute([$email, $pass]);
-  $u = $st->fetch();
-  if (!$u) send(401, ['error' => 'Invalid email or password.']);
+  if (strcasecmp($identifier, $adminUsername) === 0) {
+    if ($adminPassword === false || $adminPassword === '') {
+      send(503, ['error' => 'Administrator sign-in is not configured on the server.']);
+    }
+    if (!hash_equals($adminPassword, $pass)) {
+      send(401, ['error' => 'Invalid username or password.']);
+    }
+    $st = $pdo->prepare('SELECT * FROM users WHERE role=? ORDER BY id ASC LIMIT 1');
+    $st->execute(['admin']);
+    $u = $st->fetch();
+    if (!$u) send(503, ['error' => 'No administrator account is configured in the database.']);
+  } else {
+    $email = strtolower($identifier);
+    $st = $pdo->prepare('SELECT * FROM users WHERE email=? AND password=? AND role=?');
+    $st->execute([$email, $pass, 'member']);
+    $u = $st->fetch();
+    if (!$u) send(401, ['error' => 'Invalid email or password.']);
+  }
   $t = bin2hex(random_bytes(32));
   $pdo->prepare('INSERT INTO sessions(token, user_id) VALUES(?,?)')->execute([$t, $u['id']]);
   send(200, [
     'token' => $t,
     'user' => [
       'id' => (int)$u['id'],
-      'email' => $u['email'],
+      'email' => $u['role'] === 'admin' ? $adminUsername : $u['email'],
       'role' => $u['role'],
       'memberId' => $u['memberId'] !== null ? (int)$u['memberId'] : null
     ]

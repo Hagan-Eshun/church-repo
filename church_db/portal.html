@@ -17,6 +17,16 @@
   </header>
 
   <main class="portal-main">
+    <section class="portal-welcome" aria-labelledby="portal-welcome-title">
+      <p class="eyebrow">A place for hope and belonging</p>
+      <h2 id="portal-welcome-title">You are welcome here.</h2>
+      <p class="portal-welcome-lead">Whatever season of life you are walking through, your story matters. You do not have to face it alone—there is hope, encouragement, and a community ready to walk beside you.</p>
+      <div class="salvation-message">
+        <h3>A message of hope</h3>
+        <p>Christians believe Jesus died and rose again, offering forgiveness, new life, and a restored relationship with God. You can come as you are, ask questions, and take your next step in faith at your own pace.</p>
+        <p class="scripture-reference">Explore John 3:16 and Romans 10:9–10, or reach out to us for a conversation or prayer.</p>
+      </div>
+    </section>
     <section class="login-panel portal-panel" aria-label="Church account access">
       <div class="signin-tabs" role="tablist" aria-label="Choose sign-in type">
         <button type="button" id="memberTab" role="tab" aria-selected="true" aria-controls="memberPanel">Member sign in</button>
@@ -41,8 +51,8 @@
         <h2>Administrator access</h2>
         <p class="panel-intro">Sign in to monitor members and church finances.</p>
         <form id="adminLoginForm">
-          <label for="adminEmail">Administrator email</label>
-          <input type="email" id="adminEmail" required placeholder="admin@church.com" autocomplete="username">
+          <label for="adminUsername">Administrator username</label>
+          <input type="text" id="adminUsername" required placeholder="LivingWord@2026" autocomplete="username">
           <label for="adminPassword">Password</label>
           <div class="password-container"><input type="password" id="adminPassword" required placeholder="Enter your password" autocomplete="current-password"><button type="button" class="password-toggle" onclick="togglePw('adminPassword',this)" aria-label="Toggle password visibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           <button class="btn form-submit" type="submit">Sign in as administrator</button>
@@ -83,7 +93,7 @@
       msg.className = "msg";
       msg.textContent = "";
       try {
-        const result = await API.login(email.trim().toLowerCase(), password);
+        const result = await API.login(email.trim(), password);
         if (result.user.role !== role) {
           showMessage(role === "admin" ? "This account does not have administrator access." : "Administrators should use the Admin sign in tab.");
           return;
@@ -120,7 +130,7 @@
     });
     document.getElementById("adminLoginForm").addEventListener("submit", async e => {
       e.preventDefault();
-      await signIn(document.getElementById("adminEmail").value, document.getElementById("adminPassword").value, "admin");
+      await signIn(document.getElementById("adminUsername").value, document.getElementById("adminPassword").value, "admin");
     });
     document.getElementById("showRegister").addEventListener("click", e => { e.preventDefault(); showRegistrationForm(); });
     document.getElementById("showLogin").addEventListener("click", e => {
