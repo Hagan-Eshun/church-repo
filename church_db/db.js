@@ -8,7 +8,15 @@ const API = {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (this.token()) headers.Authorization = `Bearer ${this.token()}`;
     const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
-    const value = await response.json();
+    let value;
+    try {
+      value = await response.json();
+    } catch {
+      if (!response.ok) {
+        throw new Error(`The server returned HTTP ${response.status}. Check that the PHP API is deployed at ${API_BASE}.`);
+      }
+      throw new Error('The server returned an invalid response. Check the PHP API and database configuration.');
+    }
     if (!response.ok) {
       if (response.status === 401) Session.clear();
       throw new Error(value.error || 'Request failed');

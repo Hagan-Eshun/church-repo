@@ -4,6 +4,11 @@ RewriteEngine On
 RewriteCond %{HTTP:Authorization} ^(.*)
 RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 
+# Prevent direct access to the private server configuration.
+<Files "config.local.php">
+  Require all denied
+</Files>
+
 # Route all /api requests to api.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
