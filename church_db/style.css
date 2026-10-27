@@ -68,15 +68,22 @@ body { background: var(--landing-cream); }
   padding: 0 6%;
   min-height: 76px;
 }
+.site-header:not(.has-compact-menu) { justify-content: flex-start; }
 .site-header h1 { font-size: 1.1rem; letter-spacing: .02em; }
-.site-header nav { display: flex; align-items: center; gap: 10px; }
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: clamp(20px, 3vw, 44px);
+}
 .site-header nav a {
   color: #fff;
   text-decoration: none;
   padding: 9px 12px;
   font-size: .9rem;
 }
-.site-header nav .back-button {
+header > .back-button {
+  margin-left: 12px;
   border: 1px solid rgba(255,255,255,.35);
   border-radius: 6px;
   background: transparent;
@@ -85,12 +92,12 @@ body { background: var(--landing-cream); }
   font-size: .9rem;
   cursor: pointer;
 }
-.site-header nav .back-button:hover,
-.site-header nav .back-button:focus-visible {
+header > .back-button:hover,
+header > .back-button:focus-visible {
   color: var(--landing-ink);
   background: var(--landing-gold);
 }
-.site-header nav .back-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+header > .back-button:focus-visible { outline: 2px solid var(--landing-gold); outline-offset: 2px; }
 .site-header nav a:hover { color: #f1c895; }
 .site-header nav .nav-join {
   border: 1px solid var(--landing-gold);
@@ -478,8 +485,9 @@ body { background: var(--landing-cream); }
   }
   .site-header.has-compact-menu h1 { min-width: 0; overflow-wrap: anywhere; }
   .site-header.has-compact-menu > .social-links { grid-column: 1 / -1; justify-content: flex-end; }
+  .site-header.has-compact-menu > .back-button { grid-column: 3; grid-row: 1; }
   .site-header:not(.has-compact-menu) .social-links { margin-left: 0; }
-  .site-header nav { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .site-header nav { width: 100%; margin-left: 0; justify-content: flex-start; flex-wrap: wrap; }
   .site-header nav.compact-menu { width: auto; }
   .site-header nav a { padding: 7px 9px; }
   .site-header > .compact-menu-wrapper { align-self: center; margin-right: 0; }

@@ -8,15 +8,16 @@ const pageName = window.location.pathname.split('/').pop();
 if (pageName && pageName !== 'index.html') {
   const nav = document.querySelector('header nav');
   if (nav) {
+    const header = nav.closest('header');
     const backButton = document.createElement('button');
     backButton.className = 'back-button';
     backButton.type = 'button';
-    backButton.textContent = '← Back';
+    backButton.textContent = '←';
     backButton.addEventListener('click', () => {
       if (window.history.length > 1) window.history.back();
       else window.location.href = 'index.html';
     });
-    nav.prepend(backButton);
+    header.append(backButton);
   }
 }
 
