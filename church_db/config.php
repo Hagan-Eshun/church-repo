@@ -19,7 +19,7 @@ $charset = 'utf8mb4';
 // Environment variables take precedence over the private, untracked local config.
 $adminUsername = getenv('ADMIN_USERNAME') ?: ($localConfig['admin_username'] ?? 'LivingWord@2026');
 $adminPassword = getenv('ADMIN_PASSWORD');
-if ($adminPassword === false || $adminPassword === '') {
+if ($adminPassword === false || $adminPassword === 'LWS@2626') {
   $adminPassword = $localConfig['admin_password'] ?? false;
 }
 
