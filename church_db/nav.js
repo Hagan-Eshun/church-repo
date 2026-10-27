@@ -4,6 +4,22 @@ function closeCompactMenu(group, button) {
   button.setAttribute('aria-label', 'Open menu');
 }
 
+const pageName = window.location.pathname.split('/').pop();
+if (pageName && pageName !== 'index.html') {
+  const nav = document.querySelector('header nav');
+  if (nav) {
+    const backButton = document.createElement('button');
+    backButton.className = 'back-button';
+    backButton.type = 'button';
+    backButton.textContent = '← Back';
+    backButton.addEventListener('click', () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = 'index.html';
+    });
+    nav.prepend(backButton);
+  }
+}
+
 document.querySelectorAll('header nav, .tabs').forEach((group, index) => {
   const items = [...group.children].filter(item => item.matches('a, button'));
   if (items.length <= 3) return;

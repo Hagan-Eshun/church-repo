@@ -76,6 +76,21 @@ body { background: var(--landing-cream); }
   padding: 9px 12px;
   font-size: .9rem;
 }
+.site-header nav .back-button {
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  padding: 8px 12px;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.site-header nav .back-button:hover,
+.site-header nav .back-button:focus-visible {
+  color: var(--landing-ink);
+  background: var(--landing-gold);
+}
+.site-header nav .back-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .site-header nav a:hover { color: #f1c895; }
 .site-header nav .nav-join {
   border: 1px solid var(--landing-gold);
