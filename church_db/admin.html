@@ -12,6 +12,12 @@
     <nav>
       <button onclick="logout()">Logout</button>
     </nav>
+    <div class="social-links" aria-label="Social media">
+      <a href="#" aria-label="Facebook link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg></a>
+      <a href="#" aria-label="Instagram link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-icon-dot" cx="17.5" cy="6.8" r="1"/></svg></a>
+      <a href="#" aria-label="X link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3L12 14.8 6.6 21H3.5l7.3-8.4L3 3h6.5l4.5 5.9L18.9 3Zm-1.1 16h1.7L8.4 4.9H6.6L17.8 19Z"/></svg></a>
+      <a href="#" aria-label="YouTube link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path class="social-icon-play" d="m9.6 15.5 6.2-3.5-6.2-3.5v7Z"/></svg></a>
+    </div>
   </header>
 
   <div class="container">
@@ -19,12 +25,14 @@
     <div class="grid cols-3" id="stats"></div>
 
     <!-- Tabs -->
-    <div class="tabs" style="margin-top:24px">
+    <div class="tabs">
       <button class="active" data-tab="payments" onclick="showTab('payments', this)">💰 Payments</button>
       <button data-tab="members" onclick="showTab('members', this)">👥 Members</button>
       <button data-tab="add" onclick="showTab('add', this)">➕ Add Member</button>
       <button data-tab="record" onclick="showTab('record', this)">📝 Record Payment</button>
       <button data-tab="audit" onclick="showTab('audit', this)">🛡 Audit Log</button>
+      <button data-tab="scripture" onclick="showTab('scripture', this)">📖 Scripture Reflections</button>
+      <button data-tab="announcements" onclick="showTab('announcements', this)">📢 Announcements</button>
     </div>
 
     <!-- Payments -->
@@ -115,10 +123,58 @@
       <h2>Audit Log</h2>
       <div id="auditTable"></div>
     </div>
+
+    <!-- Scripture reflections -->
+    <div id="tab-scripture" class="card hidden">
+      <h2>Scripture Reflections</h2>
+      <p>Share a photo and biblical explanation with all visitors. Only administrators can manage these posts.</p>
+      <div id="scriptureMsg" class="msg" role="status" aria-live="polite"></div>
+      <form id="scriptureForm" class="scripture-admin-form">
+        <input id="scripturePostId" type="hidden">
+        <label for="scripturePostTitle">Title</label>
+        <input id="scripturePostTitle" maxlength="200" required>
+        <label for="scripturePostReference">Biblical reference</label>
+        <input id="scripturePostReference" maxlength="200" required placeholder="e.g. Psalm 23:1–6">
+        <label for="scripturePostExplanation">Explanation</label>
+        <textarea id="scripturePostExplanation" maxlength="10000" rows="6" required></textarea>
+        <label for="scripturePostImage">Photo (JPEG, PNG, GIF, or WebP; max 3 MB)</label>
+        <input id="scripturePostImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+        <label class="scripture-remove-image"><input id="scriptureRemoveImage" type="checkbox"> Remove the current photo when saving</label>
+        <div class="scripture-form-actions">
+          <button id="scriptureSaveButton" class="btn" type="submit">Publish reflection</button>
+          <button id="scriptureCancelButton" class="btn secondary hidden" type="button" onclick="cancelScriptureEdit()">Cancel edit</button>
+        </div>
+      </form>
+      <h3 class="scripture-admin-list-title">Published reflections</h3>
+      <div id="scriptureAdminPosts"></div>
+    </div>
+
+    <!-- Weekly announcements -->
+    <div id="tab-announcements" class="card hidden">
+      <h2>Weekly Announcements</h2>
+      <p>Publish announcements for each week. Only administrators can manage these announcements.</p>
+      <div id="announcementMsg" class="msg" role="status" aria-live="polite"></div>
+      <form id="announcementForm" class="scripture-admin-form">
+        <input id="announcementId" type="hidden">
+        <label for="announcementWeek">Week starting</label>
+        <input id="announcementWeek" type="date" required>
+        <label for="announcementTitle">Title</label>
+        <input id="announcementTitle" maxlength="200" required>
+        <label for="announcementContent">Announcement</label>
+        <textarea id="announcementContent" maxlength="10000" rows="5" required></textarea>
+        <div class="scripture-form-actions">
+          <button id="announcementSaveButton" class="btn" type="submit">Publish announcement</button>
+          <button id="announcementCancelButton" class="btn secondary hidden" type="button" onclick="cancelAnnouncementEdit()">Cancel edit</button>
+        </div>
+      </form>
+      <h3 class="scripture-admin-list-title">Published weekly announcements</h3>
+      <div id="announcementAdminList"></div>
+    </div>
   </div>
 
   <footer>ChurchDB — records are stored by the server</footer>
 
+  <script src="nav.js"></script>
   <script src="db.js"></script>
   <script src="admin.js"></script>
 </body>

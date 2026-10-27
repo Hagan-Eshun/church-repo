@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172b3a">
+  <meta name="description" content="Biblical reflections and photos shared by Living Word Sanctuary.">
+  <title>Scripture Reflections — Living Word Sanctuary</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>⛪ Living Word Sanctuary</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="portal.html#admin">Admin sign in</a>
+    </nav>
+    <div class="social-links" aria-label="Social media">
+      <a href="#" aria-label="Facebook link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg></a>
+      <a href="#" aria-label="Instagram link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-icon-dot" cx="17.5" cy="6.8" r="1"/></svg></a>
+      <a href="#" aria-label="X link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3L12 14.8 6.6 21H3.5l7.3-8.4L3 3h6.5l4.5 5.9L18.9 3Zm-1.1 16h1.7L8.4 4.9H6.6L17.8 19Z"/></svg></a>
+      <a href="#" aria-label="YouTube link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path class="social-icon-play" d="m9.6 15.5 6.2-3.5-6.2-3.5v7Z"/></svg></a>
+    </div>
+  </header>
+
+  <main class="scripture-main">
+    <section class="scripture-heading" aria-labelledby="scripture-title">
+      <p class="eyebrow">Grow in faith</p>
+      <h2 id="scripture-title">Scripture reflections</h2>
+      <p>Explore biblical passages and reflections shared by our church.</p>
+    </section>
+    <section id="announcements" class="weekly-announcements" aria-labelledby="announcements-title">
+      <h2 id="announcements-title">Weekly announcements</h2>
+      <p id="announcementStatus" class="scripture-status" role="status" aria-live="polite">Loading weekly announcements…</p>
+      <div id="weeklyAnnouncements" class="announcement-list"></div>
+    </section>
+    <section class="scripture-reflections" aria-labelledby="reflections-title">
+      <h2 id="reflections-title">Scripture reflections</h2>
+      <p id="scriptureStatus" class="scripture-status" role="status" aria-live="polite">Loading reflections…</p>
+      <div id="scripturePosts" class="scripture-posts" aria-label="Scripture reflections"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>Living Word Sanctuary · Here We Serve The Lord With Gladness.</p></footer>
+  <script src="nav.js"></script>
+  <script src="db.js"></script>
+  <script src="scripture.js"></script>
+</body>
+</html>

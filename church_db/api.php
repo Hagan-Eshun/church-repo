@@ -63,6 +63,35 @@ if (preg_match('#(?:^|/)(?:api|api\.php)(/.*)?$#i', $rawUri, $matches)) {
 }
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Public reading endpoint. Changes are restricted to administrators below.
+if ($method === 'GET' && $route === '/api/scripture') {
+  $posts = $pdo->query(
+    'SELECT id, title, reference, explanation, image_data, image_type, created_at, updated_at
+     FROM scripture_posts ORDER BY created_at DESC, id DESC'
+  )->fetchAll();
+  foreach ($posts as &$post) {
+    $post['id'] = (int)$post['id'];
+    $post['image'] = $post['image_data'] !== null
+      ? 'data:' . $post['image_type'] . ';base64,' . $post['image_data']
+      : null;
+    unset($post['image_data'], $post['image_type']);
+  }
+  unset($post);
+  send(200, $posts);
+}
+
+if ($method === 'GET' && $route === '/api/announcements') {
+  $announcements = $pdo->query(
+    'SELECT id, week_of, title, content, created_at, updated_at
+     FROM weekly_announcements ORDER BY week_of DESC, id DESC'
+  )->fetchAll();
+  foreach ($announcements as &$announcement) {
+    $announcement['id'] = (int)$announcement['id'];
+  }
+  unset($announcement);
+  send(200, $announcements);
+}
+
 // POST /api/login
 if ($method === 'POST' && $route === '/api/login') {
   $b = body();
@@ -156,6 +185,150 @@ if ($method === 'GET' && $route === '/api/member') {
 
 // All subsequent routes require admin role
 if ($user['role'] !== 'admin') send(403, ['error' => 'Forbidden']);
+
+function scriptureImage($dataUrl) {
+  if ($dataUrl === null || $dataUrl === '') return [null, null];
+  if (!is_string($dataUrl) ||
+      !preg_match('#^data:(image/(?:jpeg|png|gif|webp));base64,([A-Za-z0-9+/]*={0,2})$#', $dataUrl, $matches)) {
+    send(400, ['error' => 'Choose a valid JPEG, PNG, GIF, or WebP image.']);
+  }
+  $image = base64_decode($matches[2], true);
+  if ($image === false || strlen($image) > 3 * 1024 * 1024) {
+    send(400, ['error' => 'Images must be no larger than 3 MB.']);
+  }
+  $info = getimagesizefromstring($image);
+  if ($info === false || $info['mime'] !== $matches[1]) {
+    send(400, ['error' => 'The uploaded file is not a valid image.']);
+  }
+  return [base64_encode($image), $matches[1]];
+}
+
+function scriptureLength($value) {
+  $length = preg_match_all('/./us', $value, $matches);
+  return $length === false ? PHP_INT_MAX : $length;
+}
+
+function scriptureFields($b) {
+  if (!is_array($b)) send(400, ['error' => 'Invalid request body.']);
+  if (!is_string($b['title'] ?? null) ||
+      !is_string($b['reference'] ?? null) ||
+      !is_string($b['explanation'] ?? null)) {
+    send(400, ['error' => 'Enter a title, biblical reference, and explanation.']);
+  }
+  $title = trim($b['title']);
+  $reference = trim($b['reference']);
+  $explanation = trim($b['explanation']);
+  if ($title === '' || $reference === '' || $explanation === '') {
+    send(400, ['error' => 'Enter a title, biblical reference, and explanation.']);
+  }
+  if (scriptureLength($title) > 200 || scriptureLength($reference) > 200 || scriptureLength($explanation) > 10000) {
+    send(400, ['error' => 'Title and reference must be 200 characters or less; explanation must be 10,000 characters or less.']);
+  }
+  return [$title, $reference, $explanation];
+}
+
+function announcementFields($b) {
+  if (!is_array($b) ||
+      !is_string($b['week_of'] ?? null) ||
+      !is_string($b['title'] ?? null) ||
+      !is_string($b['content'] ?? null)) {
+    send(400, ['error' => 'Enter a week, title, and announcement.']);
+  }
+  $weekOf = $b['week_of'];
+  $title = trim($b['title']);
+  $content = trim($b['content']);
+  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $weekOf) ||
+      !checkdate((int)substr($weekOf, 5, 2), (int)substr($weekOf, 8, 2), (int)substr($weekOf, 0, 4))) {
+    send(400, ['error' => 'Choose a valid week starting date.']);
+  }
+  if ($title === '' || $content === '') {
+    send(400, ['error' => 'Enter a week, title, and announcement.']);
+  }
+  if (scriptureLength($title) > 200 || scriptureLength($content) > 10000) {
+    send(400, ['error' => 'Title must be 200 characters or less; announcement must be 10,000 characters or less.']);
+  }
+  return [$weekOf, $title, $content];
+}
+
+if ($method === 'POST' && $route === '/api/announcements') {
+  [$weekOf, $title, $content] = announcementFields(body());
+  $pdo->prepare(
+    'INSERT INTO weekly_announcements(week_of, title, content) VALUES(?,?,?)'
+  )->execute([$weekOf, $title, $content]);
+  audit($pdo, $user['email'], 'ADD_WEEKLY_ANNOUNCEMENT', $title);
+  send(201, ['id' => (int)$pdo->lastInsertId()]);
+}
+
+if (preg_match('#^/api/announcements/(\d+)$#', $route, $m) && $method === 'PATCH') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT id FROM weekly_announcements WHERE id=?');
+  $st->execute([$id]);
+  if (!$st->fetch()) send(404, ['error' => 'Announcement not found.']);
+  [$weekOf, $title, $content] = announcementFields(body());
+  $pdo->prepare(
+    'UPDATE weekly_announcements SET week_of=?, title=?, content=? WHERE id=?'
+  )->execute([$weekOf, $title, $content, $id]);
+  audit($pdo, $user['email'], 'EDIT_WEEKLY_ANNOUNCEMENT', $title);
+  send(200, ['ok' => true]);
+}
+
+if (preg_match('#^/api/announcements/(\d+)$#', $route, $m) && $method === 'DELETE') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT title FROM weekly_announcements WHERE id=?');
+  $st->execute([$id]);
+  $announcement = $st->fetch();
+  if (!$announcement) send(404, ['error' => 'Announcement not found.']);
+  $pdo->prepare('DELETE FROM weekly_announcements WHERE id=?')->execute([$id]);
+  audit($pdo, $user['email'], 'DELETE_WEEKLY_ANNOUNCEMENT', $announcement['title']);
+  send(200, ['ok' => true]);
+}
+
+// POST /api/scripture
+if ($method === 'POST' && $route === '/api/scripture') {
+  $b = body();
+  [$title, $reference, $explanation] = scriptureFields($b);
+  [$imageData, $imageType] = scriptureImage($b['image'] ?? null);
+  $pdo->prepare(
+    'INSERT INTO scripture_posts(title, reference, explanation, image_data, image_type) VALUES(?,?,?,?,?)'
+  )->execute([$title, $reference, $explanation, $imageData, $imageType]);
+  $id = (int)$pdo->lastInsertId();
+  audit($pdo, $user['email'], 'ADD_SCRIPTURE_POST', $title);
+  send(201, ['id' => $id]);
+}
+
+// PATCH /api/scripture/:id
+if (preg_match('#^/api/scripture/(\d+)$#', $route, $m) && $method === 'PATCH') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT id, image_data, image_type FROM scripture_posts WHERE id=?');
+  $st->execute([$id]);
+  $existing = $st->fetch();
+  if (!$existing) send(404, ['error' => 'Scripture post not found.']);
+  $b = body();
+  [$title, $reference, $explanation] = scriptureFields($b);
+  if (array_key_exists('image', $b)) {
+    [$imageData, $imageType] = scriptureImage($b['image']);
+  } else {
+    $imageData = $existing['image_data'];
+    $imageType = $existing['image_type'];
+  }
+  $pdo->prepare(
+    'UPDATE scripture_posts SET title=?, reference=?, explanation=?, image_data=?, image_type=? WHERE id=?'
+  )->execute([$title, $reference, $explanation, $imageData, $imageType, $id]);
+  audit($pdo, $user['email'], 'EDIT_SCRIPTURE_POST', $title);
+  send(200, ['ok' => true]);
+}
+
+// DELETE /api/scripture/:id
+if (preg_match('#^/api/scripture/(\d+)$#', $route, $m) && $method === 'DELETE') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT title FROM scripture_posts WHERE id=?');
+  $st->execute([$id]);
+  $post = $st->fetch();
+  if (!$post) send(404, ['error' => 'Scripture post not found.']);
+  $pdo->prepare('DELETE FROM scripture_posts WHERE id=?')->execute([$id]);
+  audit($pdo, $user['email'], 'DELETE_SCRIPTURE_POST', $post['title']);
+  send(200, ['ok' => true]);
+}
 
 // GET /api/admin
 if ($method === 'GET' && $route === '/api/admin') {
