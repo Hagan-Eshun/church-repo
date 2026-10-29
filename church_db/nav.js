@@ -9,6 +9,7 @@ if (pageName && pageName !== 'index.html') {
   const nav = document.querySelector('header nav');
   if (nav) {
     const header = nav.closest('header');
+    header.classList.add('has-back-button');
     const backButton = document.createElement('button');
     backButton.className = 'back-button';
     backButton.type = 'button';

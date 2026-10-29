@@ -3,36 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChurchDB — My Account</title>
+  <title>Living Word Sanctuary — My Account</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <header>
-    <h1>⛪ ChurchDB — My Account</h1>
-    <nav><button onclick="logout()">Logout</button></nav>
-    <div class="social-links" aria-label="Social media">
-      <a href="#" aria-label="Facebook link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg></a>
-      <a href="#" aria-label="Instagram link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-icon-dot" cx="17.5" cy="6.8" r="1"/></svg></a>
-      <a href="#" aria-label="X link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3L12 14.8 6.6 21H3.5l7.3-8.4L3 3h6.5l4.5 5.9L18.9 3Zm-1.1 16h1.7L8.4 4.9H6.6L17.8 19Z"/></svg></a>
-      <a href="#" aria-label="YouTube link to be added"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path class="social-icon-play" d="m9.6 15.5 6.2-3.5-6.2-3.5v7Z"/></svg></a>
+<body class="admin-page member-dashboard">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="index.html">
+      <span class="admin-brand-mark" aria-hidden="true">✦</span>
+      <span>Living Word<small>MEMBER PORTAL</small></span>
+    </a>
+    <p class="admin-nav-heading">YOUR ACCOUNT</p>
+    <nav class="admin-nav" aria-label="Member navigation">
+      <a class="active" href="#account-overview"><span aria-hidden="true">▦</span> My account</a>
+      <a href="#profile-section"><span aria-hidden="true">♧</span> My information</a>
+      <a href="#progress-section"><span aria-hidden="true">↗</span> Giving progress</a>
+      <a href="#contributions-section"><span aria-hidden="true">＄</span> Contributions</a>
+      <a href="scripture.html"><span aria-hidden="true">▤</span> Weekly scripture</a>
+      <a href="scripture.html#announcements"><span aria-hidden="true">◉</span> Announcements</a>
+    </nav>
+    <div class="admin-sidebar-footer">
+      <span class="admin-status-dot"></span>
+      Personal member account
     </div>
-  </header>
+  </aside>
 
-  <div class="container">
-    <div class="card">
-      <h2 id="welcome">My Profile</h2>
-      <div id="profile"></div>
-    </div>
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <div>
+        <p class="admin-eyebrow">MEMBER PORTAL</p>
+        <h1>My Account</h1>
+      </div>
+      <button class="admin-logout" type="button" onclick="logout()">Log out <span aria-hidden="true">↗</span></button>
+    </header>
 
-    <div class="grid cols-3" id="stats"></div>
+    <main class="admin-content">
+      <section id="account-overview" class="admin-welcome">
+        <div>
+          <p class="admin-eyebrow">YOUR CHURCH ACCOUNT</p>
+          <h2 id="welcome">Welcome</h2>
+          <p>View your personal details, giving progress, and contribution history.</p>
+        </div>
+        <span class="admin-welcome-icon" aria-hidden="true">✦</span>
+      </section>
 
-    <div class="card" style="margin-top:20px">
-      <h2>My Contributions</h2>
-      <div id="myContributions"></div>
-    </div>
+      <section id="profile-section" class="member-panel" aria-labelledby="profile-title">
+        <div class="admin-section-heading">
+          <div><p class="admin-eyebrow">YOUR DETAILS</p><h2 id="profile-title">Personal information</h2></div>
+        </div>
+        <div id="profile" class="member-profile-grid">
+          <p class="member-loading" role="status">Loading your information…</p>
+        </div>
+      </section>
+
+      <section id="progress-section" class="member-panel" aria-labelledby="progress-title">
+        <div class="admin-section-heading">
+          <div><p class="admin-eyebrow">YOUR GIVING</p><h2 id="progress-title">Giving progress</h2></div>
+        </div>
+        <div class="admin-stats member-stats" id="stats"></div>
+        <div class="member-progress-card">
+          <div class="member-progress-heading">
+            <div><h3>Monthly pledge progress</h3><p id="progressMessage">Your giving this month compared with your pledge.</p></div>
+            <strong id="progressPercent">0%</strong>
+          </div>
+          <div class="member-progress-track" role="progressbar" aria-label="Monthly pledge progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="progressBar"></span>
+          </div>
+          <p class="member-progress-amount"><strong id="progressGiven">GHS 0</strong><span>of</span><strong id="progressPledge">GHS 0</strong><span>pledged this month</span></p>
+        </div>
+      </section>
+
+      <section id="contributions-section" class="member-panel" aria-labelledby="contributions-title">
+        <div class="admin-section-heading">
+          <div><p class="admin-eyebrow">YOUR RECORDS</p><h2 id="contributions-title">Contribution history</h2></div>
+        </div>
+        <div id="myContributions" class="member-table-wrap">
+          <p class="member-loading" role="status">Loading your contributions…</p>
+        </div>
+      </section>
+    </main>
   </div>
-
-  <footer>ChurchDB — you can only see your own records</footer>
 
   <script src="nav.js"></script>
   <script src="db.js"></script>

@@ -53,5 +53,5 @@ const Session = {
   }
 };
 
-const fmt = n => 'KES ' + Number(n || 0).toLocaleString();
+const fmt = n => 'GHS ' + Number(n || 0).toLocaleString();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));

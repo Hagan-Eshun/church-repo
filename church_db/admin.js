@@ -14,10 +14,13 @@ async function logout() {
 }
 
 function showTab(name, btn) {
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  ['payments','members','add','record','audit','scripture','announcements'].forEach(t => {
-    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+  const activeButton = btn || document.querySelector(`.admin-nav [data-tab="${name}"]`);
+  document.querySelectorAll('.admin-nav [data-tab]').forEach(button => {
+    button.classList.toggle('active', button === activeButton);
+  });
+  document.getElementById('tab-overview').classList.toggle('hidden', name !== 'overview');
+  ['payments','members','add','record','audit','scripture','announcements'].forEach(tab => {
+    document.getElementById(`tab-${tab}`).classList.toggle('hidden', tab !== name);
   });
 }
 
@@ -34,9 +37,10 @@ function renderStats() {
   const active = members.filter(m => m.status === 'active').length;
 
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><div class="num">${members.length}</div><div class="lbl">Total members (${active} active)</div></div>
-    <div class="stat"><div class="num">${fmt(thisMonth)}</div><div class="lbl">Giving this month</div></div>
-    <div class="stat"><div class="num">${fmt(total)}</div><div class="lbl">All-time giving</div></div>
+    <article class="admin-stat-card"><span class="admin-stat-icon members" aria-hidden="true">♧</span><p>Total members</p><strong>${members.length.toLocaleString()}</strong><small>${active.toLocaleString()} active members</small></article>
+    <article class="admin-stat-card"><span class="admin-stat-icon giving" aria-hidden="true">＄</span><p>Giving this month</p><strong>${fmt(thisMonth)}</strong><small>Current month contributions</small></article>
+    <article class="admin-stat-card"><span class="admin-stat-icon total" aria-hidden="true">↗</span><p>All-time giving</p><strong>${fmt(total)}</strong><small>${contribs.length.toLocaleString()} recorded payments</small></article>
+    <article class="admin-stat-card"><span class="admin-stat-icon updates" aria-hidden="true">▤</span><p>Weekly updates</p><strong>${(state.announcements || []).length.toLocaleString()}</strong><small>${(state.scripturePosts || []).length.toLocaleString()} scriptures published</small></article>
   `;
 }
 
@@ -201,6 +205,7 @@ function cancelAnnouncementEdit() {
   document.getElementById('announcementId').value = '';
   document.getElementById('announcementSaveButton').textContent = 'Publish announcement';
   document.getElementById('announcementCancelButton').classList.add('hidden');
+  document.getElementById('announcementEditorHeading').textContent = 'Write an announcement';
   showAnnouncementMessage('');
 }
 
@@ -213,6 +218,7 @@ function editAnnouncement(id) {
   document.getElementById('announcementContent').value = announcement.content;
   document.getElementById('announcementSaveButton').textContent = 'Save changes';
   document.getElementById('announcementCancelButton').classList.remove('hidden');
+  document.getElementById('announcementEditorHeading').textContent = 'Edit announcement';
   document.getElementById('announcementTitle').focus();
 }
 
@@ -238,8 +244,9 @@ function showScriptureMessage(text, ok = false) {
 function cancelScriptureEdit() {
   document.getElementById('scriptureForm').reset();
   document.getElementById('scripturePostId').value = '';
-  document.getElementById('scriptureSaveButton').textContent = 'Publish reflection';
+  document.getElementById('scriptureSaveButton').textContent = 'Publish weekly scripture';
   document.getElementById('scriptureCancelButton').classList.add('hidden');
+  document.getElementById('scriptureEditorHeading').textContent = 'Add a weekly scripture';
   showScriptureMessage('');
 }
 
@@ -254,6 +261,7 @@ function editScripturePost(id) {
   document.getElementById('scriptureRemoveImage').checked = false;
   document.getElementById('scriptureSaveButton').textContent = 'Save changes';
   document.getElementById('scriptureCancelButton').classList.remove('hidden');
+  document.getElementById('scriptureEditorHeading').textContent = 'Edit weekly scripture';
   document.getElementById('scripturePostTitle').focus();
 }
 
@@ -355,7 +363,7 @@ document.getElementById('scriptureForm').addEventListener('submit', async e => {
     if (id) await API.updateScripturePost(id, value);
     else await API.addScripturePost(value);
     cancelScriptureEdit();
-    showScriptureMessage(id ? 'Reflection updated.' : 'Reflection published.', true);
+    showScriptureMessage(id ? 'Weekly scripture updated.' : 'Weekly scripture published.', true);
     await refresh();
   } catch (error) {
     showScriptureMessage(error.message);

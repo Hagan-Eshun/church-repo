@@ -399,7 +399,7 @@ if ($method === 'POST' && $route === '/api/contributions') {
   $pdo->prepare('INSERT INTO contributions(memberId, amount, type, method, date, enteredBy) VALUES(?,?,?,?,?,?)')
       ->execute([$mid, $amt, (string)$b['type'], (string)$b['method'], (string)$b['date'], $user['email']]);
   $id = (int)$pdo->lastInsertId();
-  audit($pdo, $user['email'], 'ADD_PAYMENT', "{$mem['name']} - KES {$amt} ({$b['type']})");
+  audit($pdo, $user['email'], 'ADD_PAYMENT', "{$mem['name']} - GHS {$amt} ({$b['type']})");
   $st = $pdo->prepare('SELECT * FROM contributions WHERE id=?');
   $st->execute([$id]);
   send(201, $st->fetch());
