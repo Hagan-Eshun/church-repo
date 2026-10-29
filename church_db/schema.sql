@@ -88,5 +88,8 @@ CREATE TABLE IF NOT EXISTS audit (
   PRIMARY KEY (id),
   KEY idx_audit_ts (ts)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-\
-SET role = 'admin';
+
+-- Run after registering this email through the member portal to grant admin access.
+UPDATE users
+SET role = 'admin'
+WHERE email = 'livingwordsanctuary26@gmail.com';
