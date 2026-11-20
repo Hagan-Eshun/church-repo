@@ -13,7 +13,7 @@ async function loadScripturePosts() {
     status.textContent = '';
     postsContainer.innerHTML = posts.map(post => `
       <article class="scripture-post">
-        ${post.image ? `<img class="scripture-image" src="${esc(post.image)}" alt="${esc(post.title)}">` : ''}
+        ${post.image ? `<button class="image-viewer-trigger" type="button" aria-label="View full image: ${esc(post.title)}"><img class="scripture-image" src="${esc(post.image)}" alt="${esc(post.title)}"></button>` : ''}
         <div class="scripture-copy">
           <h3>${esc(post.title)}</h3>
           <p class="scripture-reference">${esc(post.reference)}</p>
@@ -39,12 +39,31 @@ async function loadWeeklyAnnouncements() {
         <p class="announcement-week">Week of ${esc(new Date(`${announcement.week_of}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))}</p>
         <h3>${esc(announcement.title)}</h3>
         <p class="announcement-content">${esc(announcement.content)}</p>
+        ${announcement.image ? `<button class="image-viewer-trigger announcement-image-trigger" type="button" aria-label="View full image: ${esc(announcement.title)}"><img class="announcement-image" src="${esc(announcement.image)}" alt="${esc(announcement.title)}"></button>` : ''}
       </article>
     `).join('');
   } catch (error) {
     announcementStatus.textContent = `Weekly announcements could not be loaded: ${error.message}`;
   }
 }
+
+const imageViewer = document.getElementById('imageViewer');
+const imageViewerImage = imageViewer.querySelector('img');
+
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('.image-viewer-trigger');
+  if (trigger) {
+    const image = trigger.querySelector('img');
+    imageViewerImage.src = image.src;
+    imageViewerImage.alt = image.alt;
+    imageViewer.showModal();
+  }
+});
+
+imageViewer.querySelector('.image-viewer-close').addEventListener('click', () => imageViewer.close());
+imageViewer.addEventListener('click', event => {
+  if (event.target === imageViewer) imageViewer.close();
+});
 
 loadScripturePosts();
 loadWeeklyAnnouncements();

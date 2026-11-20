@@ -158,6 +158,7 @@ function renderAnnouncements() {
   const target = document.getElementById('announcementAdminList');
   target.innerHTML = state.announcements.length ? state.announcements.map(announcement => `
     <article class="scripture-admin-post">
+      ${announcement.image ? `<img src="${esc(announcement.image)}" alt="${esc(announcement.title)}">` : ''}
       <div class="scripture-admin-copy">
         <p class="announcement-week">Week of ${esc(announcement.week_of)}</p>
         <h4>${esc(announcement.title)}</h4>
@@ -203,6 +204,8 @@ function showAnnouncementMessage(text, ok = false) {
 function cancelAnnouncementEdit() {
   document.getElementById('announcementForm').reset();
   document.getElementById('announcementId').value = '';
+  document.getElementById('announcementImage').value = '';
+  document.getElementById('announcementRemoveImage').checked = false;
   document.getElementById('announcementSaveButton').textContent = 'Publish announcement';
   document.getElementById('announcementCancelButton').classList.add('hidden');
   document.getElementById('announcementEditorHeading').textContent = 'Write an announcement';
@@ -216,6 +219,8 @@ function editAnnouncement(id) {
   document.getElementById('announcementWeek').value = announcement.week_of;
   document.getElementById('announcementTitle').value = announcement.title;
   document.getElementById('announcementContent').value = announcement.content;
+  document.getElementById('announcementImage').value = '';
+  document.getElementById('announcementRemoveImage').checked = false;
   document.getElementById('announcementSaveButton').textContent = 'Save changes';
   document.getElementById('announcementCancelButton').classList.remove('hidden');
   document.getElementById('announcementEditorHeading').textContent = 'Edit announcement';
@@ -373,12 +378,19 @@ document.getElementById('scriptureForm').addEventListener('submit', async e => {
 document.getElementById('announcementForm').addEventListener('submit', async e => {
   e.preventDefault();
   const id = document.getElementById('announcementId').value;
+  const imageFile = document.getElementById('announcementImage').files[0];
+  if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+    showAnnouncementMessage('Images must be no larger than 3 MB.');
+    return;
+  }
   const value = {
     week_of: document.getElementById('announcementWeek').value,
     title: document.getElementById('announcementTitle').value.trim(),
     content: document.getElementById('announcementContent').value.trim()
   };
   try {
+    if (imageFile) value.image = await readImage(imageFile);
+    else if (id && document.getElementById('announcementRemoveImage').checked) value.image = null;
     if (id) await API.updateAnnouncement(id, value);
     else await API.addAnnouncement(value);
     cancelAnnouncementEdit();

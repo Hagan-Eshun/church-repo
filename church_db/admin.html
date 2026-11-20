@@ -207,6 +207,9 @@
         <input id="announcementTitle" maxlength="200" required>
         <label for="announcementContent">Announcement</label>
         <textarea id="announcementContent" maxlength="10000" rows="5" required></textarea>
+        <label for="announcementImage">Photo (JPEG, PNG, GIF, or WebP; max 3 MB)</label>
+        <input id="announcementImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+        <label class="scripture-remove-image"><input id="announcementRemoveImage" type="checkbox"> Remove the current photo when saving</label>
         <div class="scripture-form-actions">
           <button id="announcementSaveButton" class="btn" type="submit">Publish announcement</button>
           <button id="announcementCancelButton" class="btn secondary hidden" type="button" onclick="cancelAnnouncementEdit()">Cancel edit</button>

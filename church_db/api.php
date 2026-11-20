@@ -82,11 +82,15 @@ if ($method === 'GET' && $route === '/api/scripture') {
 
 if ($method === 'GET' && $route === '/api/announcements') {
   $announcements = $pdo->query(
-    'SELECT id, week_of, title, content, created_at, updated_at
+    'SELECT id, week_of, title, content, image_data, image_type, created_at, updated_at
      FROM weekly_announcements ORDER BY week_of DESC, id DESC'
   )->fetchAll();
   foreach ($announcements as &$announcement) {
     $announcement['id'] = (int)$announcement['id'];
+    $announcement['image'] = $announcement['image_data'] !== null
+      ? 'data:' . $announcement['image_type'] . ';base64,' . $announcement['image_data']
+      : null;
+    unset($announcement['image_data'], $announcement['image_type']);
   }
   unset($announcement);
   send(200, $announcements);
@@ -251,23 +255,33 @@ function announcementFields($b) {
 }
 
 if ($method === 'POST' && $route === '/api/announcements') {
-  [$weekOf, $title, $content] = announcementFields(body());
+  $b = body();
+  [$weekOf, $title, $content] = announcementFields($b);
+  [$imageData, $imageType] = scriptureImage($b['image'] ?? null);
   $pdo->prepare(
-    'INSERT INTO weekly_announcements(week_of, title, content) VALUES(?,?,?)'
-  )->execute([$weekOf, $title, $content]);
+    'INSERT INTO weekly_announcements(week_of, title, content, image_data, image_type) VALUES(?,?,?,?,?)'
+  )->execute([$weekOf, $title, $content, $imageData, $imageType]);
   audit($pdo, $user['email'], 'ADD_WEEKLY_ANNOUNCEMENT', $title);
   send(201, ['id' => (int)$pdo->lastInsertId()]);
 }
 
 if (preg_match('#^/api/announcements/(\d+)$#', $route, $m) && $method === 'PATCH') {
   $id = (int)$m[1];
-  $st = $pdo->prepare('SELECT id FROM weekly_announcements WHERE id=?');
+  $st = $pdo->prepare('SELECT id, image_data, image_type FROM weekly_announcements WHERE id=?');
   $st->execute([$id]);
-  if (!$st->fetch()) send(404, ['error' => 'Announcement not found.']);
-  [$weekOf, $title, $content] = announcementFields(body());
+  $existing = $st->fetch();
+  if (!$existing) send(404, ['error' => 'Announcement not found.']);
+  $b = body();
+  [$weekOf, $title, $content] = announcementFields($b);
+  if (array_key_exists('image', $b)) {
+    [$imageData, $imageType] = scriptureImage($b['image']);
+  } else {
+    $imageData = $existing['image_data'];
+    $imageType = $existing['image_type'];
+  }
   $pdo->prepare(
-    'UPDATE weekly_announcements SET week_of=?, title=?, content=? WHERE id=?'
-  )->execute([$weekOf, $title, $content, $id]);
+    'UPDATE weekly_announcements SET week_of=?, title=?, content=?, image_data=?, image_type=? WHERE id=?'
+  )->execute([$weekOf, $title, $content, $imageData, $imageType, $id]);
   audit($pdo, $user['email'], 'EDIT_WEEKLY_ANNOUNCEMENT', $title);
   send(200, ['ok' => true]);
 }
