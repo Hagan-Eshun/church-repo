@@ -1,6 +1,6 @@
--- Living Word Sanctuary portal schema
--- In phpMyAdmin, select the existing InfinityFree database before importing this file.
--- This creates tables only; it does not add sample users or overwrite existing tables.
+-- Living Word Sanctuary website schema
+-- Select the website database in phpMyAdmin before importing this file.
+-- Safe to re-import: existing tables and their data are not dropped or replaced.
 
 CREATE TABLE IF NOT EXISTS members (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS audit (
   KEY idx_audit_ts (ts)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Run after registering this email through the member portal to grant admin access.
-UPDATE users
-SET role = 'admin'
-WHERE email = 'livingwordsanctuary26@gmail.com';
+-- To grant admin access, first register the intended account through the portal,
+-- then run this manually with that account's email:
+-- UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
+-- The admin sign-in username and password are configured separately on the server.

@@ -23,8 +23,22 @@ npm run build
 
 Upload the generated `dist/` directory alongside the existing PHP and portal files. The included `.htaccess` serves the Astro home page and gallery from `dist/` (`/gallery/` and `/gallery.html`) while leaving the API and existing portal routes available. The existing homepage also links directly to the gallery.
 
-## Enable event management
+## Set up the database
 
-Import or run `schema.sql` against the existing church database to create the `events` table. The schema uses `CREATE TABLE IF NOT EXISTS`, so existing data is preserved. Administrators can then add, edit, and remove dated events in **Admin Dashboard → Events & gallery** without changing website source files. Each event’s date automatically determines whether it appears under Upcoming or Past events. Optional photos can be JPEG, PNG, GIF, or WebP images up to 3 MB. Add large videos with a YouTube or Vimeo link; the gallery embeds supported links instead of uploading video files to the church host. Editing or deleting an event updates only its database record.
+Import `schema.sql` into the website database using phpMyAdmin. It creates all tables required by the member portal, admin dashboard, Scripture reflections, announcements, event gallery, and audit log. The statements use `CREATE TABLE IF NOT EXISTS`, so importing the file does not drop or replace existing tables or data. It does not create an administrator account.
 
-If you already created the `events` table from an earlier version of this schema, add video link support with `ALTER TABLE events ADD COLUMN video_url VARCHAR(500) DEFAULT NULL;`.
+To enable admin sign-in, first register the intended account through the member portal, then run this query with that account’s email:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
+```
+
+The administrator username and password are configured separately in the server’s private `config.local.php`. Never add those credentials to this SQL file or commit them.
+
+Administrators can add, edit, and remove dated events in **Admin Dashboard → Events & gallery** without changing website source files. Each event’s date determines whether it appears under Upcoming or Past events. Optional photos can be JPEG, PNG, GIF, or WebP images up to 3 MB. Add large videos with a YouTube or Vimeo link; the gallery embeds supported links instead of uploading video files to the church host.
+
+If you already created the `events` table from an earlier version of this schema, add video link support once with:
+
+```sql
+ALTER TABLE events ADD COLUMN video_url VARCHAR(500) DEFAULT NULL;
+```
