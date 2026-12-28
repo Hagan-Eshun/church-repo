@@ -22,6 +22,7 @@
       <button data-tab="audit" onclick="showTab('audit', this)"><span aria-hidden="true">◷</span> Audit Log</button>
       <button data-tab="scripture" onclick="showTab('scripture', this)"><span aria-hidden="true">▤</span> Weekly Scripture</button>
       <button data-tab="announcements" onclick="showTab('announcements', this)"><span aria-hidden="true">◉</span> Announcements</button>
+      <button data-tab="events" onclick="showTab('events', this)"><span aria-hidden="true">✦</span> Events &amp; gallery</button>
     </nav>
     <div class="admin-sidebar-footer">
       <span class="admin-status-dot"></span>
@@ -62,6 +63,11 @@
             <span class="admin-quick-icon scripture" aria-hidden="true">▤</span>
             <div><h3>Weekly scripture</h3><p>Post a Bible passage and reflection for the community.</p></div>
             <button type="button" class="admin-action-link" onclick="showTab('scripture')">Add scripture <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="admin-quick-card">
+            <span class="admin-quick-icon updates" aria-hidden="true">✦</span>
+            <div><h3>Events &amp; gallery</h3><p>Share upcoming events and memories from gatherings.</p></div>
+            <button type="button" class="admin-action-link" onclick="showTab('events')">Manage events <span aria-hidden="true">→</span></button>
           </article>
         </div>
       </section>
@@ -220,6 +226,42 @@
       <h3 class="scripture-admin-list-title">Published announcements</h3>
       <div id="announcementAdminList"></div>
       </section>
+      </div>
+    </div>
+
+    <!-- Events and gallery -->
+    <div id="tab-events" class="card admin-view hidden">
+      <div class="admin-panel-heading">
+        <div><p class="admin-eyebrow">LIFE TOGETHER</p><h2>Events &amp; Gallery</h2><p>Add an event date, description, and photo. Events move between upcoming and past automatically.</p></div>
+      </div>
+      <div id="eventMsg" class="msg" role="status" aria-live="polite"></div>
+      <div class="admin-editor-layout">
+        <section class="admin-editor-card">
+          <h3 id="eventEditorHeading">Add an event</h3>
+          <p class="admin-form-hint">The event date determines whether it appears under Upcoming or Past events.</p>
+          <form id="eventForm" class="scripture-admin-form">
+            <input id="eventId" type="hidden">
+            <label for="eventDate">Event date</label>
+            <input id="eventDate" type="date" required>
+            <label for="eventTitle">Title</label>
+            <input id="eventTitle" maxlength="200" required>
+            <label for="eventDescription">Description</label>
+            <textarea id="eventDescription" maxlength="10000" rows="5" required></textarea>
+            <label for="eventVideoUrl">Video link (YouTube or Vimeo)</label>
+            <input id="eventVideoUrl" type="url" maxlength="500" placeholder="https://youtu.be/... or https://vimeo.com/...">
+            <label for="eventImage">Photo (JPEG, PNG, GIF, or WebP; max 3 MB)</label>
+            <input id="eventImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+            <label class="scripture-remove-image"><input id="eventRemoveImage" type="checkbox"> Remove the current photo when saving</label>
+            <div class="scripture-form-actions">
+              <button id="eventSaveButton" class="btn" type="submit">Publish event</button>
+              <button id="eventCancelButton" class="btn secondary hidden" type="button" onclick="cancelEventEdit()">Cancel edit</button>
+            </div>
+          </form>
+        </section>
+        <section class="admin-list-card">
+          <h3 class="scripture-admin-list-title">Published events</h3>
+          <div id="eventAdminList"></div>
+        </section>
       </div>
     </div>
     </main>

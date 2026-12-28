@@ -1,5 +1,5 @@
 Session.require('admin');
-let state = { users: [], members: [], contributions: [], audit: [], scripturePosts: [], announcements: [] };
+let state = { users: [], members: [], contributions: [], audit: [], scripturePosts: [], announcements: [], events: [] };
 
 function message(id, error, ok = false) {
   const box = document.getElementById(id);
@@ -19,7 +19,7 @@ function showTab(name, btn) {
     button.classList.toggle('active', button === activeButton);
   });
   document.getElementById('tab-overview').classList.toggle('hidden', name !== 'overview');
-  ['payments','members','add','record','audit','scripture','announcements'].forEach(tab => {
+  ['payments','members','add','record','audit','scripture','announcements','events'].forEach(tab => {
     document.getElementById(`tab-${tab}`).classList.toggle('hidden', tab !== name);
   });
 }
@@ -172,6 +172,25 @@ function renderAnnouncements() {
   `).join('') : '<p>No weekly announcements have been published yet.</p>';
 }
 
+function renderEvents() {
+  const target = document.getElementById('eventAdminList');
+  target.innerHTML = state.events.length ? state.events.map(event => `
+    <article class="scripture-admin-post">
+      ${event.image ? `<img src="${esc(event.image)}" alt="${esc(event.title)}">` : ''}
+      <div class="scripture-admin-copy">
+        <p class="announcement-week">${esc(event.event_date)}</p>
+        <h4>${esc(event.title)}</h4>
+        <p class="announcement-content">${esc(event.description)}</p>
+        ${event.video_url ? `<p><a href="${esc(event.video_url)}" target="_blank" rel="noopener noreferrer">View event video</a></p>` : ''}
+        <div class="scripture-form-actions">
+          <button class="btn small secondary" type="button" onclick="editEvent(${Number(event.id)})">Edit</button>
+          <button class="btn small danger" type="button" onclick="deleteEvent(${Number(event.id)})">Delete</button>
+        </div>
+      </div>
+    </article>
+  `).join('') : '<p>No events have been published yet.</p>';
+}
+
 function render() {
   renderStats();
   fillMemberSelects();
@@ -180,14 +199,15 @@ function render() {
   renderAudit();
   renderScripturePosts();
   renderAnnouncements();
+  renderEvents();
 }
 
 async function refresh() {
   try {
-    const [adminState, scripturePosts, announcements] = await Promise.all([
-      API.admin(), API.scripturePosts(), API.weeklyAnnouncements()
+    const [adminState, scripturePosts, announcements, events] = await Promise.all([
+      API.admin(), API.scripturePosts(), API.weeklyAnnouncements(), API.events()
     ]);
-    state = { ...adminState, scripturePosts, announcements };
+    state = { ...adminState, scripturePosts, announcements, events };
     state.audit = state.audit || [];
     render();
   } catch (e) {
@@ -237,6 +257,52 @@ async function deleteAnnouncement(id) {
     showAnnouncementMessage('Announcement deleted.', true);
   } catch (error) {
     showAnnouncementMessage(error.message);
+  }
+}
+
+function showEventMessage(text, ok = false) {
+  const box = document.getElementById('eventMsg');
+  box.className = text ? `msg ${ok ? 'ok' : 'err'}` : 'msg';
+  box.textContent = text;
+}
+
+function cancelEventEdit() {
+  document.getElementById('eventForm').reset();
+  document.getElementById('eventId').value = '';
+  document.getElementById('eventImage').value = '';
+  document.getElementById('eventRemoveImage').checked = false;
+  document.getElementById('eventSaveButton').textContent = 'Publish event';
+  document.getElementById('eventCancelButton').classList.add('hidden');
+  document.getElementById('eventEditorHeading').textContent = 'Add an event';
+  showEventMessage('');
+}
+
+function editEvent(id) {
+  const event = state.events.find(item => Number(item.id) === Number(id));
+  if (!event) return;
+  document.getElementById('eventId').value = event.id;
+  document.getElementById('eventDate').value = event.event_date;
+  document.getElementById('eventTitle').value = event.title;
+  document.getElementById('eventDescription').value = event.description;
+  document.getElementById('eventVideoUrl').value = event.video_url || '';
+  document.getElementById('eventImage').value = '';
+  document.getElementById('eventRemoveImage').checked = false;
+  document.getElementById('eventSaveButton').textContent = 'Save changes';
+  document.getElementById('eventCancelButton').classList.remove('hidden');
+  document.getElementById('eventEditorHeading').textContent = 'Edit event';
+  document.getElementById('eventTitle').focus();
+}
+
+async function deleteEvent(id) {
+  const event = state.events.find(item => Number(item.id) === Number(id));
+  if (!event || !confirm(`Delete "${event.title}"? This cannot be undone.`)) return;
+  try {
+    await API.deleteEvent(id);
+    if (Number(document.getElementById('eventId').value) === Number(id)) cancelEventEdit();
+    await refresh();
+    showEventMessage('Event deleted.', true);
+  } catch (error) {
+    showEventMessage(error.message);
   }
 }
 
@@ -398,6 +464,33 @@ document.getElementById('announcementForm').addEventListener('submit', async e =
     showAnnouncementMessage(id ? 'Announcement updated.' : 'Announcement published.', true);
   } catch (error) {
     showAnnouncementMessage(error.message);
+  }
+});
+
+document.getElementById('eventForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('eventId').value;
+  const imageFile = document.getElementById('eventImage').files[0];
+  if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+    showEventMessage('Images must be no larger than 3 MB.');
+    return;
+  }
+  const value = {
+    event_date: document.getElementById('eventDate').value,
+    title: document.getElementById('eventTitle').value.trim(),
+    description: document.getElementById('eventDescription').value.trim(),
+    video_url: document.getElementById('eventVideoUrl').value.trim()
+  };
+  try {
+    if (imageFile) value.image = await readImage(imageFile);
+    else if (id && document.getElementById('eventRemoveImage').checked) value.image = null;
+    if (id) await API.updateEvent(id, value);
+    else await API.addEvent(value);
+    cancelEventEdit();
+    await refresh();
+    showEventMessage(id ? 'Event updated.' : 'Event published.', true);
+  } catch (error) {
+    showEventMessage(error.message);
   }
 });
 

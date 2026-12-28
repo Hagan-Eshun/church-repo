@@ -1,0 +1,12 @@
+{
+  "name": "living-word-sanctuary",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "devDependencies": {
+    "astro": "^7.5.3"
+  }
+}

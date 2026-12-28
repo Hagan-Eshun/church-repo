@@ -1,1 +1,4 @@
 /config.local.php
+/node_modules/
+/.astro/
+/dist/

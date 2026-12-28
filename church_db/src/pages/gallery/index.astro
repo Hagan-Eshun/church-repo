@@ -1,0 +1,164 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+  title="Events & Gallery"
+  description="See what's coming up at Living Word Sanctuary and look back on moments we've shared together."
+>
+  <main class="gallery-page">
+    <section class="gallery-heading">
+      <p class="eyebrow">Faith · Fellowship · Service</p>
+      <h1>Moments we share.</h1>
+      <p>Join us for what’s ahead, and revisit the moments that have brought our church family together.</p>
+    </section>
+
+    <section class="events-section" aria-labelledby="events-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">Life together</p>
+          <h2 id="events-title">Events &amp; gallery</h2>
+        </div>
+        <div class="event-filters" role="group" aria-label="Filter events">
+          <button class="filter-button is-active" type="button" data-filter="upcoming" aria-pressed="true">Upcoming</button>
+          <button class="filter-button" type="button" data-filter="past" aria-pressed="false">Past events</button>
+        </div>
+      </div>
+      <p id="eventStatus" class="event-status" role="status" aria-live="polite">Loading events…</p>
+      <div id="eventGrid" class="event-grid" aria-live="polite"></div>
+    </section>
+  </main>
+</SiteLayout>
+
+<script>
+  interface ChurchEvent {
+    id: number;
+    title: string;
+    event_date: string;
+    description: string;
+    image: string | null;
+    video_embed_url: string | null;
+  }
+
+  const status = document.querySelector<HTMLElement>('#eventStatus');
+  const grid = document.querySelector<HTMLElement>('#eventGrid');
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  let events: ChurchEvent[] = [];
+  let selectedFilter = 'upcoming';
+
+  function escapeHtml(value: string) {
+    return value.replace(/[&<>"']/g, character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[character] || character);
+  }
+
+  function renderEvents() {
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const matching = events
+      .filter(event => selectedFilter === 'upcoming' ? event.event_date >= todayKey : event.event_date < todayKey)
+      .sort((first, second) => selectedFilter === 'upcoming'
+        ? first.event_date.localeCompare(second.event_date)
+        : second.event_date.localeCompare(first.event_date));
+
+    status!.textContent = '';
+    if (!matching.length) {
+      grid!.innerHTML = `<div class="empty-state"><span aria-hidden="true">✦</span><h3>${selectedFilter === 'upcoming' ? 'No upcoming events just yet.' : 'Our story is just getting started.'}</h3><p>${selectedFilter === 'upcoming' ? 'Check back soon for the next opportunity to gather.' : 'Photos and details from past events will appear here.'}</p></div>`;
+      return;
+    }
+
+    grid!.innerHTML = matching.map(event => {
+      const date = new Date(`${event.event_date}T00:00:00`);
+      const formattedDate = new Intl.DateTimeFormat(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }).format(date);
+      const video = event.video_embed_url
+        ? `<iframe src="${escapeHtml(event.video_embed_url)}" title="${escapeHtml(event.title)} video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+        : '';
+      const image = event.image
+        ? `<img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.title)}" loading="lazy">`
+        : '';
+      const mediaItems = [video, image].filter(Boolean);
+      const media = mediaItems.length
+        ? mediaItems.join('')
+        : '<div class="event-image-placeholder" aria-hidden="true"><span>Living Word Sanctuary</span></div>';
+      const mediaClass = mediaItems.length > 1 ? 'event-media event-media-stacked' : 'event-media';
+      return `<article class="event-card"><div class="${mediaClass}">${media}</div><div class="event-copy"><p class="event-date"><time datetime="${escapeHtml(event.event_date)}">${escapeHtml(formattedDate)}</time><span>${selectedFilter === 'upcoming' ? 'Coming up' : 'Shared together'}</span></p><h3>${escapeHtml(event.title)}</h3><p class="event-description">${escapeHtml(event.description)}</p></div></article>`;
+    }).join('');
+  }
+
+  filters.forEach(button => {
+    button.addEventListener('click', () => {
+      selectedFilter = button.dataset.filter || 'upcoming';
+      filters.forEach(filter => {
+        const active = filter === button;
+        filter.classList.toggle('is-active', active);
+        filter.setAttribute('aria-pressed', String(active));
+      });
+      renderEvents();
+    });
+  });
+
+  try {
+    const response = await fetch('/api/events');
+    if (!response.ok) throw new Error(`Event gallery could not be loaded (HTTP ${response.status}).`);
+    const result: unknown = await response.json();
+    if (!Array.isArray(result)) throw new Error('The event gallery returned an invalid response.');
+    events = result as ChurchEvent[];
+    renderEvents();
+  } catch (error) {
+    status!.textContent = error instanceof Error ? error.message : 'Event gallery could not be loaded.';
+    grid!.innerHTML = '';
+  }
+</script>
+
+<style>
+  .gallery-page { min-height: 65vh; }
+  .gallery-heading { padding: 75px 24px 83px; background: #1d4338; color: white; text-align: center; }
+  .eyebrow { margin: 0 0 14px; color: #efc990; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  .eyebrow-dark { color: #9b7441; }
+  .gallery-heading h1, .section-heading h2, .event-copy h3, .empty-state h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+  .gallery-heading h1 { margin: 0; font-size: clamp(3rem, 7vw, 5.5rem); letter-spacing: -.04em; }
+  .gallery-heading > p:last-child { max-width: 580px; margin: 18px auto 0; color: #d4ded6; font-size: 1rem; line-height: 1.7; }
+  .events-section { max-width: 1170px; margin: 0 auto; padding: 76px 28px 100px; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+  .section-heading .eyebrow { margin-bottom: 10px; }
+  .section-heading h2 { margin: 0; font-size: clamp(2.2rem, 4vw, 3.2rem); letter-spacing: -.03em; }
+  .event-filters { display: flex; gap: 8px; padding: 5px; border: 1px solid #e0e3db; border-radius: 4px; background: #fff; }
+  .filter-button { padding: 10px 16px; border: 0; border-radius: 3px; background: transparent; color: #52645b; font: inherit; font-size: .86rem; cursor: pointer; }
+  .filter-button.is-active { background: #1d4338; color: white; }
+  .filter-button:focus-visible { outline: 2px solid #dca966; outline-offset: 2px; }
+  .event-status { min-height: 24px; color: #63746d; }
+  .event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .event-card { overflow: hidden; border: 1px solid #e5e4dc; background: white; }
+  .event-media { aspect-ratio: 16 / 10; background: #e5ece5; }
+  .event-media > img, .event-media > iframe, .event-image-placeholder { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .event-media-stacked { aspect-ratio: auto; }
+  .event-media-stacked > img, .event-media-stacked > iframe { height: auto; aspect-ratio: 16 / 10; }
+  .event-image-placeholder { display: grid; place-items: center; background: linear-gradient(135deg, #dce6dc, #b7c9bb); color: #355b4b; font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; }
+  .event-copy { padding: 22px; }
+  .event-date { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 12px; color: #896638; font-size: .78rem; font-weight: 700; }
+  .event-date span { color: #78867f; font-size: .7rem; font-weight: 500; }
+  .event-copy h3 { margin: 0 0 9px; font-size: 1.55rem; }
+  .event-description { margin: 0; color: #65756d; font-size: .92rem; line-height: 1.7; white-space: pre-wrap; }
+  .empty-state { grid-column: 1 / -1; padding: 72px 24px; border: 1px dashed #cbd4cb; text-align: center; }
+  .empty-state > span { color: #b48a54; font-size: 1.7rem; }
+  .empty-state h3 { margin: 14px 0 8px; font-size: 1.65rem; }
+  .empty-state p { margin: 0; color: #65756d; }
+  @media (max-width: 850px) { .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .gallery-heading { padding-top: 60px; padding-bottom: 65px; }
+    .events-section { padding: 58px 20px 74px; }
+    .section-heading { align-items: flex-start; flex-direction: column; }
+    .event-grid { grid-template-columns: 1fr; }
+    .event-media { aspect-ratio: 16 / 10; }
+    .event-filters { width: 100%; }
+    .filter-button { flex: 1; }
+  }
+</style>

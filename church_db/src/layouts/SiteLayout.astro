@@ -1,0 +1,166 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17352f" />
+    <meta name="description" content={description} />
+    <title>{title} | Living Word Sanctuary</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Living Word Sanctuary home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Living Word <span class="brand-light">Sanctuary</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/gallery/">Gallery</a>
+        <a href="/scripture.html">Reflections</a>
+        <a class="nav-join" href="/portal.html#register">Join our family <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <a class="gallery-side-tab" href="/gallery/" aria-label="Visit the events and gallery page">
+      <span aria-hidden="true">✦</span>
+      <span>Events &amp; gallery</span>
+    </a>
+    <slot />
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="/">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Living Word <span class="brand-light">Sanctuary</span></span>
+      </a>
+      <p>A welcoming church family growing in faith, sharing hope, and serving our community.</p>
+      <nav aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="/gallery/">Events &amp; gallery</a>
+        <a href="/scripture.html">Reflections</a>
+        <a href="/portal.html#member">Member portal</a>
+      </nav>
+      <small>© 2026 Living Word Sanctuary. All rights reserved.</small>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #18322d;
+    background: #f8f6f0;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --forest: #17352f;
+    --forest-light: #28584b;
+    --gold: #dca966;
+    --cream: #f8f6f0;
+    --ink-muted: #63746d;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 320px; }
+  a { color: inherit; }
+  .site-header {
+    min-height: 82px;
+    padding: 16px clamp(22px, 7vw, 104px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    background: var(--forest);
+    color: white;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: white;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand-mark { color: var(--gold); font-size: 1.55rem; }
+  .brand-light { color: #d8e0d9; font-weight: 400; }
+  .site-header nav, .site-footer nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 34px);
+  }
+  .site-header nav a {
+    color: #edf1eb;
+    font-size: .9rem;
+    text-decoration: none;
+  }
+  .site-header nav a:hover, .site-header nav a:focus-visible { color: var(--gold); }
+  .site-header nav .nav-join {
+    padding: 11px 16px;
+    border: 1px solid rgba(220, 169, 102, .7);
+    border-radius: 4px;
+    color: #f2cf9e;
+  }
+  .gallery-side-tab {
+    position: fixed;
+    z-index: 40;
+    top: 50%;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 11px;
+    border: 1px solid rgba(220, 169, 102, .75);
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
+    background: var(--forest);
+    box-shadow: 0 4px 18px rgba(16, 41, 35, .22);
+    color: #f2cf9e;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%);
+    transition: background .2s, color .2s;
+  }
+  .gallery-side-tab:hover, .gallery-side-tab:focus-visible {
+    background: #28584b;
+    color: white;
+  }
+  .gallery-side-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .site-footer {
+    padding: 46px clamp(22px, 7vw, 104px) 24px;
+    background: #102923;
+    color: #edf1eb;
+    text-align: center;
+  }
+  .footer-brand { margin-bottom: 12px; }
+  .site-footer > p { margin: 0 auto 24px; color: #c0ccc4; font-size: .92rem; }
+  .site-footer nav { justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+  .site-footer nav a { color: #d6dfd8; font-size: .86rem; text-decoration: none; }
+  .site-footer nav a:hover, .site-footer nav a:focus-visible { color: var(--gold); }
+  .site-footer > small { color: #9baaa1; }
+  @media (max-width: 720px) {
+    .site-header { align-items: flex-start; flex-direction: column; gap: 16px; }
+    .site-header nav { width: 100%; flex-wrap: wrap; gap: 12px 20px; }
+    .site-header nav .nav-join { margin-left: auto; }
+    .gallery-side-tab {
+      top: auto;
+      right: 16px;
+      bottom: 16px;
+      flex-direction: row;
+      padding: 13px 16px;
+      border: 1px solid rgba(220, 169, 102, .75);
+      border-radius: 999px;
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
+  }
+</style>

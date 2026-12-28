@@ -13,3 +13,12 @@ RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^api(/.*)?$ api.php [QSA,L]
+
+# Serve the Astro-built public pages while keeping the PHP portal and API at the web root.
+RewriteRule ^$ dist/index.html [L]
+RewriteRule ^index\.html$ dist/index.html [L]
+RewriteRule ^gallery\.html$ dist/gallery/index.html [L]
+RewriteRule ^gallery/?$ dist/gallery/index.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ dist/$1 [L]

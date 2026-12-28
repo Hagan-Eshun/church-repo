@@ -96,6 +96,23 @@ if ($method === 'GET' && $route === '/api/announcements') {
   send(200, $announcements);
 }
 
+if ($method === 'GET' && $route === '/api/events') {
+  $events = $pdo->query(
+    'SELECT id, event_date, title, description, video_url, image_data, image_type, created_at, updated_at
+     FROM events ORDER BY event_date ASC, id ASC'
+  )->fetchAll();
+  foreach ($events as &$event) {
+    $event['id'] = (int)$event['id'];
+    $event['image'] = $event['image_data'] !== null
+      ? 'data:' . $event['image_type'] . ';base64,' . $event['image_data']
+      : null;
+    $event['video_embed_url'] = eventVideoEmbed($event['video_url']);
+    unset($event['image_data'], $event['image_type']);
+  }
+  unset($event);
+  send(200, $events);
+}
+
 // POST /api/login
 if ($method === 'POST' && $route === '/api/login') {
   $b = body();
@@ -252,6 +269,145 @@ function announcementFields($b) {
     send(400, ['error' => 'Title must be 200 characters or less; announcement must be 10,000 characters or less.']);
   }
   return [$weekOf, $title, $content];
+}
+
+function eventFields($b) {
+  if (!is_array($b) ||
+      !is_string($b['event_date'] ?? null) ||
+      !is_string($b['title'] ?? null) ||
+      !is_string($b['description'] ?? null)) {
+    send(400, ['error' => 'Enter an event date, title, and description.']);
+  }
+  $eventDate = $b['event_date'];
+  $title = trim($b['title']);
+  $description = trim($b['description']);
+  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $eventDate) ||
+      !checkdate((int)substr($eventDate, 5, 2), (int)substr($eventDate, 8, 2), (int)substr($eventDate, 0, 4))) {
+    send(400, ['error' => 'Choose a valid event date.']);
+  }
+  if ($title === '' || $description === '') {
+    send(400, ['error' => 'Enter an event date, title, and description.']);
+  }
+  if (scriptureLength($title) > 200 || scriptureLength($description) > 10000) {
+    send(400, ['error' => 'Title must be 200 characters or less; description must be 10,000 characters or less.']);
+  }
+  $videoUrl = eventVideoUrl($b['video_url'] ?? null);
+  return [$eventDate, $title, $description, $videoUrl];
+}
+
+function eventVideoUrl($value) {
+  if ($value === null || $value === '') return null;
+  if (!is_string($value) || strlen($value) > 500) {
+    send(400, ['error' => 'Enter a valid YouTube or Vimeo link no longer than 500 characters.']);
+  }
+  $parts = parse_url(trim($value));
+  if ($parts === false || strtolower($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])) {
+    send(400, ['error' => 'Use a secure HTTPS YouTube or Vimeo link.']);
+  }
+  $host = strtolower($parts['host']);
+  $path = trim($parts['path'] ?? '', '/');
+  $videoId = '';
+  if (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be'], true)) {
+    if ($host === 'youtu.be' || $host === 'www.youtu.be') {
+      $videoId = explode('/', $path)[0];
+    } elseif (strtolower($parts['path'] ?? '') === '/watch') {
+      parse_str($parts['query'] ?? '', $query);
+      $videoId = is_string($query['v'] ?? null) ? $query['v'] : '';
+    } elseif (preg_match('#^(?:embed|shorts|live)/([A-Za-z0-9_-]{11})$#', $path, $matches)) {
+      $videoId = $matches[1];
+    }
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', $videoId)) {
+      return 'https://www.youtube.com/watch?v=' . $videoId;
+    }
+  } elseif (in_array($host, ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'], true)) {
+    if (preg_match('#(?:^|/)(\d{1,20})$#', $path, $matches)) {
+      $videoId = $matches[1];
+      $query = [];
+      parse_str($parts['query'] ?? '', $query);
+      $hash = is_string($query['h'] ?? null) && preg_match('/^[A-Za-z0-9]{1,64}$/', $query['h'])
+        ? '&h=' . $query['h']
+        : '';
+      return 'https://vimeo.com/' . $videoId . ($hash ? '?h=' . substr($hash, 3) : '');
+    }
+  }
+  send(400, ['error' => 'Enter a valid YouTube or Vimeo video link.']);
+}
+
+function eventVideoEmbed($value) {
+  if (!is_string($value)) return null;
+  $parts = parse_url($value);
+  if ($parts === false || strtolower($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])) return null;
+  $host = strtolower($parts['host']);
+  $path = trim($parts['path'] ?? '', '/');
+  if (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be'], true)) {
+    $videoId = '';
+    if ($host === 'youtu.be' || $host === 'www.youtu.be') {
+      $videoId = explode('/', $path)[0];
+    } elseif (strtolower($parts['path'] ?? '') === '/watch') {
+      parse_str($parts['query'] ?? '', $query);
+      $videoId = is_string($query['v'] ?? null) ? $query['v'] : '';
+    } elseif (preg_match('#^(?:embed|shorts|live)/([A-Za-z0-9_-]{11})$#', $path, $matches)) {
+      $videoId = $matches[1];
+    }
+    return preg_match('/^[A-Za-z0-9_-]{11}$/', $videoId)
+      ? 'https://www.youtube-nocookie.com/embed/' . $videoId
+      : null;
+  }
+  if (in_array($host, ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'], true) &&
+      preg_match('#(?:^|/)(\d{1,20})$#', $path, $matches)) {
+    $embedUrl = 'https://player.vimeo.com/video/' . $matches[1];
+    $query = [];
+    parse_str($parts['query'] ?? '', $query);
+    if (is_string($query['h'] ?? null) && preg_match('/^[A-Za-z0-9]{1,64}$/', $query['h'])) {
+      $embedUrl .= '?h=' . $query['h'];
+    }
+    return $embedUrl;
+  }
+  return null;
+}
+
+if ($method === 'POST' && $route === '/api/events') {
+  $b = body();
+  [$eventDate, $title, $description, $videoUrl] = eventFields($b);
+  [$imageData, $imageType] = scriptureImage($b['image'] ?? null);
+  $pdo->prepare(
+    'INSERT INTO events(event_date, title, description, video_url, image_data, image_type) VALUES(?,?,?,?,?,?)'
+  )->execute([$eventDate, $title, $description, $videoUrl, $imageData, $imageType]);
+  audit($pdo, $user['email'], 'ADD_EVENT', $title);
+  send(201, ['id' => (int)$pdo->lastInsertId()]);
+}
+
+if (preg_match('#^/api/events/(\d+)$#', $route, $m) && $method === 'PATCH') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT id, video_url, image_data, image_type FROM events WHERE id=?');
+  $st->execute([$id]);
+  $existing = $st->fetch();
+  if (!$existing) send(404, ['error' => 'Event not found.']);
+  $b = body();
+  [$eventDate, $title, $description, $videoUrl] = eventFields($b);
+  if (array_key_exists('image', $b)) {
+    [$imageData, $imageType] = scriptureImage($b['image']);
+  } else {
+    $imageData = $existing['image_data'];
+    $imageType = $existing['image_type'];
+  }
+  if (!array_key_exists('video_url', $b)) $videoUrl = $existing['video_url'];
+  $pdo->prepare(
+    'UPDATE events SET event_date=?, title=?, description=?, video_url=?, image_data=?, image_type=? WHERE id=?'
+  )->execute([$eventDate, $title, $description, $videoUrl, $imageData, $imageType, $id]);
+  audit($pdo, $user['email'], 'EDIT_EVENT', $title);
+  send(200, ['ok' => true]);
+}
+
+if (preg_match('#^/api/events/(\d+)$#', $route, $m) && $method === 'DELETE') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT title FROM events WHERE id=?');
+  $st->execute([$id]);
+  $event = $st->fetch();
+  if (!$event) send(404, ['error' => 'Event not found.']);
+  $pdo->prepare('DELETE FROM events WHERE id=?')->execute([$id]);
+  audit($pdo, $user['email'], 'DELETE_EVENT', $event['title']);
+  send(200, ['ok' => true]);
 }
 
 if ($method === 'POST' && $route === '/api/announcements') {
