@@ -14,11 +14,22 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^api(/.*)?$ api.php [QSA,L]
 
-# Serve the Astro-built public pages while keeping the PHP portal and API at the web root.
+# Use the Astro build only when its output exists.
+RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
 RewriteRule ^$ dist/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
 RewriteRule ^index\.html$ dist/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/gallery/index.html -f
 RewriteRule ^gallery\.html$ dist/gallery/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/gallery/index.html -f
 RewriteRule ^gallery/?$ dist/gallery/index.html [L]
+
+# Stop here for build paths so missing files don't get "dist/" added repeatedly.
+RewriteRule ^dist/ - [L]
+
+# Leave missing build assets as normal 404s instead of rewriting them repeatedly.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f [OR]
+RewriteCond %{DOCUMENT_ROOT}/dist/$1 -d
 RewriteRule ^(.+)$ dist/$1 [L]
