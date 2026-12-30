@@ -26,7 +26,7 @@ const { title, description, pageClass, legacyStyles = false } = Astro.props;
         <span>Living Word <span class="brand-light">Sanctuary</span></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="/">Home</a>
+        {Astro.url.pathname !== "/" && <a href="/">Home</a>}
         <a href="/gallery/">Events &amp; gallery</a>
         <a href="/announcements/">Announcements</a>
         <a href="/reflections/">Reflections</a>
