@@ -4,6 +4,8 @@ const announcementsContainer = document.getElementById('weeklyAnnouncements');
 const announcementStatus = document.getElementById('announcementStatus');
 
 async function loadScripturePosts() {
+  if (!postsContainer || !status) return;
+
   try {
     const posts = await API.scripturePosts();
     if (!posts.length) {
@@ -27,6 +29,8 @@ async function loadScripturePosts() {
 }
 
 async function loadWeeklyAnnouncements() {
+  if (!announcementsContainer || !announcementStatus) return;
+
   try {
     const announcements = await API.weeklyAnnouncements();
     if (!announcements.length) {
@@ -48,9 +52,10 @@ async function loadWeeklyAnnouncements() {
 }
 
 const imageViewer = document.getElementById('imageViewer');
-const imageViewerImage = imageViewer.querySelector('img');
+const imageViewerImage = imageViewer?.querySelector('img');
 
 document.addEventListener('click', event => {
+  if (!imageViewer || !imageViewerImage) return;
   const trigger = event.target.closest('.image-viewer-trigger');
   if (trigger) {
     const image = trigger.querySelector('img');
@@ -60,10 +65,12 @@ document.addEventListener('click', event => {
   }
 });
 
-imageViewer.querySelector('.image-viewer-close').addEventListener('click', () => imageViewer.close());
-imageViewer.addEventListener('click', event => {
-  if (event.target === imageViewer) imageViewer.close();
-});
+if (imageViewer) {
+  imageViewer.querySelector('.image-viewer-close').addEventListener('click', () => imageViewer.close());
+  imageViewer.addEventListener('click', event => {
+    if (event.target === imageViewer) imageViewer.close();
+  });
+}
 
 loadScripturePosts();
 loadWeeklyAnnouncements();

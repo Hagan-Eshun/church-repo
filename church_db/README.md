@@ -1,8 +1,8 @@
 # Living Word Sanctuary
 
-The public home page and event gallery are built with Astro. The existing PHP/MySQL member portal, admin dashboard, Scripture page, and API remain in place.
+The website pages are served through the shared Astro layout, including the home page, event gallery, announcements, Scripture reflections, join form, member portal, and member/admin dashboards. The existing page markup and PHP/MySQL API remain in place. Announcements, reflections, and joining are also available as their own routes at `/announcements/`, `/reflections/`, and `/join/`.
 
-## Build the public site
+## Build the website
 
 ```sh
 npm install
@@ -21,7 +21,7 @@ Astro proxies `/api` requests to that PHP server during development. Create a pr
 npm run build
 ```
 
-Upload the generated `dist/` directory alongside the existing PHP and portal files. The included `.htaccess` serves the Astro home page and gallery from `dist/` (`/gallery/` and `/gallery.html`) while leaving the API and existing portal routes available. The existing homepage also links directly to the gallery.
+Upload the generated `dist/` directory alongside the PHP API and server configuration. The build includes the stylesheet and page scripts in `dist/`; the original page source files should remain beside the Astro project because the shared layout imports their content during the build.
 
 ## Set up the database
 

@@ -1,6 +1,4 @@
-const API_BASE = window.API_BASE || (
-  window.location.pathname.replace(/\/[^/]*$/, '') + '/api'
-);
+const API_BASE = window.API_BASE || '/api';
 
 const API = {
   token: () => localStorage.getItem('churchToken'),

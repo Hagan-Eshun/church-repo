@@ -1,0 +1,11 @@
+---
+import LegacyPage from '../components/LegacyPage.astro';
+import source from '../../member.html?raw';
+---
+
+<LegacyPage
+  title="My Account"
+  description="View your Living Word Sanctuary member account."
+  source={source}
+  pageClass="admin-page member-dashboard"
+/>

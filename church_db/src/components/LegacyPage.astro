@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  source: string;
+  pageClass?: string;
+  section?: 'announcements' | 'reflections';
+  initialHash?: string;
+}
+
+const { title, description, source, pageClass, section, initialHash } = Astro.props;
+const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+
+if (!body) {
+  throw new Error(`Could not find the page body for "${title}".`);
+}
+
+let content = body[1]
+  .replace(/<header class="site-header">[\s\S]*?<\/header>/i, '')
+  .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/i, '');
+
+if (section) {
+  const selector = section === 'announcements'
+    ? /<section id="announcements"[\s\S]*?<\/section>/i
+    : /<section class="scripture-reflections"[\s\S]*?<\/section>/i;
+  const selectedSection = content.match(selector);
+  const dialog = content.match(/<dialog id="imageViewer"[\s\S]*?<\/dialog>/i);
+  const scripts = content.match(/<script\b[\s\S]*?<\/script>/gi) || [];
+
+  if (!selectedSection || !dialog) {
+    throw new Error(`Could not find the ${section} page content in "${title}".`);
+  }
+
+  content = `<main class="scripture-main">${selectedSection[0]}</main>${dialog[0]}${scripts.join('')}`;
+}
+
+if (initialHash) {
+  content = content
+    .replace(/window\.location\.href = role === "admin" \? "admin\.html" : "member\.html";/, 'window.location.href = role === "admin" ? "/admin.html" : "/member.html";');
+  content = `<script>if (!window.location.hash) window.location.hash = ${JSON.stringify(initialHash)};</script>${content}`;
+}
+
+content = content.replace(/(<script\b[^>]*\bsrc=")(?!\/)([^"]+)/gi, '$1/$2');
+---
+
+<SiteLayout title={title} description={description} pageClass={pageClass} legacyStyles>
+  <Fragment set:html={content} />
+</SiteLayout>

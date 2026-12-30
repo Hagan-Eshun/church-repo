@@ -23,6 +23,22 @@ RewriteCond %{DOCUMENT_ROOT}/dist/gallery/index.html -f
 RewriteRule ^gallery\.html$ dist/gallery/index.html [L]
 RewriteCond %{DOCUMENT_ROOT}/dist/gallery/index.html -f
 RewriteRule ^gallery/?$ dist/gallery/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/announcements/index.html -f
+RewriteRule ^announcements/?$ dist/announcements/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/reflections/index.html -f
+RewriteRule ^reflections/?$ dist/reflections/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/join/index.html -f
+RewriteRule ^join/?$ dist/join/index.html [L]
+
+# Serve the Astro-wrapped versions of the existing portal pages.
+RewriteCond %{DOCUMENT_ROOT}/dist/scripture.html/index.html -f
+RewriteRule ^scripture\.html$ dist/scripture.html/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/portal.html/index.html -f
+RewriteRule ^portal\.html$ dist/portal.html/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/member.html/index.html -f
+RewriteRule ^member\.html$ dist/member.html/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/dist/admin.html/index.html -f
+RewriteRule ^admin\.html$ dist/admin.html/index.html [L]
 
 # Stop here for build paths so missing files don't get "dist/" added repeatedly.
 RewriteRule ^dist/ - [L]

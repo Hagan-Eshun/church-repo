@@ -2,9 +2,11 @@
 interface Props {
   title: string;
   description: string;
+  pageClass?: string;
+  legacyStyles?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, pageClass, legacyStyles = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -15,6 +17,7 @@ const { title, description } = Astro.props;
     <meta name="theme-color" content="#17352f" />
     <meta name="description" content={description} />
     <title>{title} | Living Word Sanctuary</title>
+    {legacyStyles && <link rel="stylesheet" href="/style.css" />}
   </head>
   <body>
     <header class="site-header">
@@ -25,26 +28,62 @@ const { title, description } = Astro.props;
       <nav aria-label="Main navigation">
         <a href="/">Home</a>
         <a href="/gallery/">Events &amp; gallery</a>
-        <a href="/scripture.html#announcements">Announcements</a>
-        <a href="/scripture.html">Reflections</a>
-        <a class="nav-join" href="/portal.html#register">Join our family <span aria-hidden="true">↗</span></a>
+        <a href="/announcements/">Announcements</a>
+        <a href="/reflections/">Reflections</a>
+        <a class="nav-join" href="/join/">Join our family <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
     <a class="gallery-side-tab" href="/gallery/" aria-label="Visit the events and gallery page">
       <span aria-hidden="true">✦</span>
       <span>Events &amp; gallery</span>
     </a>
-    <slot />
+    <div class={pageClass || "site-content"}>
+      <slot />
+    </div>
     <footer class="site-footer">
-      <a class="brand footer-brand" href="/">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>Living Word <span class="brand-light">Sanctuary</span></span>
-      </a>
-      <p>A welcoming church family growing in faith, sharing hope, and serving our community.</p>
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand footer-brand" href="/">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span>Living Word <span class="brand-light">Sanctuary</span></span>
+          </a>
+          <p>A welcoming church family growing in faith, sharing hope, and serving our community.</p>
+        </div>
+        <section class="footer-contact" aria-labelledby="footer-contact-title">
+          <h2 id="footer-contact-title">Contact</h2>
+          <a class="footer-contact-link" href="tel:+2330505040748">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.2 18.8a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.69 2.8a2 2 0 0 1-.45 2.11L8.05 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.57 2.8.69A2 2 0 0 1 22 16.92Z"/></svg>
+            <span>+233 0505040748</span>
+          </a>
+          <a class="footer-contact-link" href="mailto:livingWordSanctuary26@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span>livingWordSanctuary26@gmail.com</span>
+          </a>
+        </section>
+        <section class="footer-social" aria-labelledby="footer-social-title">
+          <h2 id="footer-social-title">Follow us</h2>
+          <div class="footer-social-links" aria-label="Social media profiles">
+            <a class="footer-social-icon" href="https://www.facebook.com/YOUR_PAGE" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg>
+            </a>
+            <a class="footer-social-icon" href="https://www.instagram.com/YOUR_HANDLE" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-icon-dot" cx="17.5" cy="6.8" r="1"/></svg>
+            </a>
+            <a class="footer-social-icon" href="https://x.com/YOUR_HANDLE" aria-label="X" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3L12 14.8 6.6 21H3.5l7.3-8.4L3 3h6.5l4.5 5.9L18.9 3Zm-1.1 16h1.7L8.4 4.9H6.6L17.8 19Z"/></svg>
+            </a>
+            <a class="footer-social-icon" href="https://www.youtube.com/@YOUR_HANDLE" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path class="social-icon-play" d="m9.6 15.5 6.2-3.5-6.2-3.5v7Z"/></svg>
+            </a>
+          </div>
+          <p class="footer-social-note">Replace each icon’s URL with your social profile link.</p>
+        </section>
+      </div>
       <nav aria-label="Footer navigation">
         <a href="/">Home</a>
         <a href="/gallery/">Events &amp; gallery</a>
-        <a href="/scripture.html">Reflections</a>
+        <a href="/announcements/">Announcements</a>
+        <a href="/reflections/">Reflections</a>
         <a href="/portal.html#member">Member portal</a>
       </nav>
       <small>© 2026 Living Word Sanctuary. All rights reserved.</small>
@@ -67,7 +106,8 @@ const { title, description } = Astro.props;
   }
 
   * { box-sizing: border-box; }
-  body { margin: 0; min-width: 320px; }
+  body { display: flex; flex-direction: column; margin: 0; min-width: 320px; min-height: 100vh; }
+  .site-content { flex: 1; }
   a { color: inherit; }
   .site-header {
     min-height: 82px;
@@ -140,18 +180,88 @@ const { title, description } = Astro.props;
     padding: 46px clamp(22px, 7vw, 104px) 24px;
     background: #102923;
     color: #edf1eb;
-    text-align: center;
+    text-align: left;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) minmax(220px, 1fr) minmax(180px, .8fr);
+    gap: 42px;
+    max-width: 1160px;
+    margin: 0 auto 32px;
   }
   .footer-brand { margin-bottom: 12px; }
-  .site-footer > p { margin: 0 auto 24px; color: #c0ccc4; font-size: .92rem; }
-  .site-footer nav { justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+  .footer-about > p, .footer-social-note { margin: 0; color: #c0ccc4; font-size: .9rem; line-height: 1.7; }
+  .footer-contact h2, .footer-social h2 {
+    margin: 4px 0 16px;
+    color: #f2cf9e;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .footer-contact { display: grid; align-content: start; gap: 12px; }
+  .footer-contact h2 { margin-bottom: 4px; }
+  .footer-contact-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #d6dfd8;
+    font-size: .88rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .footer-contact-link:hover, .footer-contact-link:focus-visible { color: var(--gold); }
+  .footer-contact-link svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+  .footer-social-links { display: flex; gap: 10px; margin-bottom: 13px; }
+  .footer-social-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid rgba(220, 169, 102, .65);
+    border-radius: 50%;
+    color: #f2cf9e;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+  }
+  .footer-social-icon:hover, .footer-social-icon:focus-visible { background: var(--gold); color: var(--forest); }
+  .footer-social-icon:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .footer-social-icon svg { width: 18px; height: 18px; fill: currentColor; }
+  .footer-social-icon[aria-label^="Instagram"] svg { fill: none; stroke: currentColor; stroke-width: 2; }
+  .footer-social-icon[aria-label^="Instagram"] .social-icon-dot { fill: currentColor; stroke: none; }
+  .footer-social-icon[aria-label^="Instagram"] svg circle:not(.social-icon-dot) { fill: none; }
+  .footer-social-icon .social-icon-play { fill: #102923; }
+  .footer-social-note { font-size: .78rem; }
+  .site-footer nav {
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0 auto 22px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+  }
   .site-footer nav a { color: #d6dfd8; font-size: .86rem; text-decoration: none; }
   .site-footer nav a:hover, .site-footer nav a:focus-visible { color: var(--gold); }
-  .site-footer > small { color: #9baaa1; }
+  .site-footer > small { display: block; color: #9baaa1; text-align: center; }
+  @media (max-width: 900px) {
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-social { grid-column: 1 / -1; }
+  }
   @media (max-width: 720px) {
     .site-header { align-items: flex-start; flex-direction: column; gap: 16px; }
     .site-header nav { width: 100%; flex-wrap: wrap; gap: 12px 20px; }
     .site-header nav .nav-join { margin-left: auto; }
+    .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+    .footer-social { grid-column: auto; }
     .gallery-side-tab {
       top: auto;
       right: 16px;

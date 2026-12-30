@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/copy-runtime-assets.mjs",
     "preview": "astro preview"
   },
   "devDependencies": {
