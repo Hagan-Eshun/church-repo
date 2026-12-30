@@ -85,19 +85,61 @@ body { background: var(--landing-cream); }
 .home-feature-links {
   display: flex;
   align-items: center;
-  gap: clamp(28px, 8vw, 52px);
+  flex-wrap: nowrap;
+  gap: clamp(20px, 6vw, 52px);
   min-height: 72px;
-  padding: 14px 5.5%;
+  padding: 14px clamp(20px, 5.5%, 80px);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
   background: var(--landing-ink);
 }
+.home-feature-links::-webkit-scrollbar { display: none; }
 .home-feature-links a {
+  flex: 0 0 auto;
   color: #fff;
-  font-size: 1.25rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
   text-decoration: none;
+  white-space: nowrap;
 }
 .home-feature-links a:hover,
 .home-feature-links a:focus-visible { color: var(--landing-gold); }
 .home-feature-links a:focus-visible { outline: 2px solid var(--landing-gold); outline-offset: 4px; }
+@media (min-width: 781px) {
+  .site-header.home-header.has-compact-menu {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    min-height: 88px;
+    padding: 0 clamp(24px, 4.2vw, 80px);
+  }
+  .home-header > .compact-menu-wrapper,
+  .home-header > .home-mobile-nav { display: none !important; }
+  .home-header .home-desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 48px);
+    width: auto;
+    margin-left: clamp(32px, 4vw, 76px);
+  }
+  .home-header .home-desktop-nav a {
+    padding: 9px 0;
+    font-size: clamp(1rem, 1.2vw, 1.2rem);
+    white-space: nowrap;
+  }
+  .home-header h1 { font-size: clamp(1.2rem, 1.5vw, 1.65rem); white-space: nowrap; }
+  .home-header .home-back-button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    margin-left: auto;
+    padding: 0;
+    font-size: .9rem;
+  }
+  .home-feature-links { display: none; }
+}
 header > .back-button {
   margin-left: auto;
   border: 1px solid rgba(255,255,255,.35);
@@ -609,10 +651,12 @@ header > .back-button:focus-visible { outline: 2px solid var(--landing-gold); ou
   .site-header nav.compact-menu { width: auto; }
   .site-header nav a { padding: 7px 9px; }
   .site-header > .compact-menu-wrapper { align-self: center; margin-right: 0; }
+  .home-header .home-desktop-nav,
+  .home-header .home-back-button { display: none; }
   header:not(.site-header) { flex-wrap: wrap; gap: 10px; }
   header:not(.site-header) > .social-links { flex-basis: 100%; justify-content: flex-end; }
-  .home-feature-links { min-height: 64px; padding: 12px 5%; }
-  .home-feature-links a { font-size: 1.05rem; }
+  .home-feature-links { min-height: 58px; gap: clamp(16px, 7vw, 30px); padding: 10px 5%; }
+  .home-feature-links a { font-size: clamp(.88rem, 4vw, 1.05rem); }
   .hero-carousel { height: min(760px, max(620px, calc(100svh - 120px))); }
   .hero-copy { left: 6%; right: 6%; bottom: 100px; }
   .hero-slide h2 { font-size: clamp(2.5rem, 11vw, 4rem); }

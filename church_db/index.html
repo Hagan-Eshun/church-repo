@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header home-header">
     <h1>⛪ Living Word Sanctuary</h1>
-    <nav aria-label="Main navigation">
+    <nav class="home-mobile-nav" aria-label="Main navigation">
       <a href="gallery/">Events &amp; gallery</a>
       <a href="scripture.html#announcements">Announcements</a>
       <a href="#welcome">Community</a>
@@ -19,6 +19,11 @@
       <a href="portal.html#admin">Admin sign in</a>
       <a class="nav-join" href="portal.html#member">Member portal</a>
     </nav>
+    <nav class="home-desktop-nav" aria-label="Main navigation">
+      <a href="gallery/">Events &amp; gallery</a>
+      <a href="scripture.html#announcements">Announcements</a>
+    </nav>
+    <button class="back-button home-back-button" type="button" aria-label="Go back" title="Go back">←</button>
   </header>
   <nav class="home-feature-links" aria-label="Featured links">
     <a href="gallery/">Events &amp; gallery</a>
@@ -137,6 +142,11 @@
     </div>
   </footer>
   <script>
+    document.querySelector(".home-back-button").addEventListener("click", () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = "index.html";
+    });
+
     const carousel = document.querySelector(".hero-carousel");
     const slides = [...carousel.querySelectorAll(".hero-slide")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
