@@ -5,7 +5,7 @@ function closeCompactMenu(group, button) {
 }
 
 const pageName = window.location.pathname.split('/').pop();
-if (pageName && pageName !== 'index.html') {
+if (pageName && pageName !== 'index.html' && !document.querySelector('.site-back-button')) {
   const nav = document.querySelector('header nav');
   if (nav) {
     const header = nav.closest('header');

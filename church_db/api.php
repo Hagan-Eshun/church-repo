@@ -113,6 +113,20 @@ if ($method === 'GET' && $route === '/api/events') {
   send(200, $events);
 }
 
+if ($method === 'GET' && $route === '/api/gallery') {
+  $photos = $pdo->query(
+    'SELECT id, title, caption, image_data, image_type, created_at, updated_at
+     FROM gallery_photos ORDER BY created_at DESC, id DESC'
+  )->fetchAll();
+  foreach ($photos as &$photo) {
+    $photo['id'] = (int)$photo['id'];
+    $photo['image'] = 'data:' . $photo['image_type'] . ';base64,' . $photo['image_data'];
+    unset($photo['image_data'], $photo['image_type']);
+  }
+  unset($photo);
+  send(200, $photos);
+}
+
 // POST /api/login
 if ($method === 'POST' && $route === '/api/login') {
   $b = body();
@@ -295,6 +309,21 @@ function eventFields($b) {
   return [$eventDate, $title, $description, $videoUrl];
 }
 
+function galleryPhotoFields($b) {
+  if (!is_array($b) ||
+      !is_string($b['title'] ?? null) ||
+      !is_string($b['caption'] ?? '')) {
+    send(400, ['error' => 'Enter a photo title.']);
+  }
+  $title = trim($b['title']);
+  $caption = trim($b['caption'] ?? '');
+  if ($title === '') send(400, ['error' => 'Enter a photo title.']);
+  if (scriptureLength($title) > 200 || scriptureLength($caption) > 10000) {
+    send(400, ['error' => 'Photo titles must be 200 characters or less and captions must be 10,000 characters or less.']);
+  }
+  return [$title, $caption];
+}
+
 function eventVideoUrl($value) {
   if ($value === null || $value === '') return null;
   if (!is_string($value) || strlen($value) > 500) {
@@ -407,6 +436,51 @@ if (preg_match('#^/api/events/(\d+)$#', $route, $m) && $method === 'DELETE') {
   if (!$event) send(404, ['error' => 'Event not found.']);
   $pdo->prepare('DELETE FROM events WHERE id=?')->execute([$id]);
   audit($pdo, $user['email'], 'DELETE_EVENT', $event['title']);
+  send(200, ['ok' => true]);
+}
+
+if ($method === 'POST' && $route === '/api/gallery') {
+  $b = body();
+  [$title, $caption] = galleryPhotoFields($b);
+  [$imageData, $imageType] = scriptureImage($b['image'] ?? null);
+  if ($imageData === null) send(400, ['error' => 'Choose a photo to publish.']);
+  $pdo->prepare(
+    'INSERT INTO gallery_photos(title, caption, image_data, image_type) VALUES(?,?,?,?)'
+  )->execute([$title, $caption, $imageData, $imageType]);
+  audit($pdo, $user['email'], 'ADD_GALLERY_PHOTO', $title);
+  send(201, ['id' => (int)$pdo->lastInsertId()]);
+}
+
+if (preg_match('#^/api/gallery/(\d+)$#', $route, $m) && $method === 'PATCH') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT id, image_data, image_type FROM gallery_photos WHERE id=?');
+  $st->execute([$id]);
+  $existing = $st->fetch();
+  if (!$existing) send(404, ['error' => 'Gallery photo not found.']);
+  $b = body();
+  [$title, $caption] = galleryPhotoFields($b);
+  if (array_key_exists('image', $b)) {
+    [$imageData, $imageType] = scriptureImage($b['image']);
+    if ($imageData === null) send(400, ['error' => 'Choose a photo to publish.']);
+  } else {
+    $imageData = $existing['image_data'];
+    $imageType = $existing['image_type'];
+  }
+  $pdo->prepare(
+    'UPDATE gallery_photos SET title=?, caption=?, image_data=?, image_type=? WHERE id=?'
+  )->execute([$title, $caption, $imageData, $imageType, $id]);
+  audit($pdo, $user['email'], 'EDIT_GALLERY_PHOTO', $title);
+  send(200, ['ok' => true]);
+}
+
+if (preg_match('#^/api/gallery/(\d+)$#', $route, $m) && $method === 'DELETE') {
+  $id = (int)$m[1];
+  $st = $pdo->prepare('SELECT title FROM gallery_photos WHERE id=?');
+  $st->execute([$id]);
+  $photo = $st->fetch();
+  if (!$photo) send(404, ['error' => 'Gallery photo not found.']);
+  $pdo->prepare('DELETE FROM gallery_photos WHERE id=?')->execute([$id]);
+  audit($pdo, $user['email'], 'DELETE_GALLERY_PHOTO', $photo['title']);
   send(200, ['ok' => true]);
 }
 

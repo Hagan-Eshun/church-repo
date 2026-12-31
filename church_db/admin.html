@@ -232,7 +232,7 @@
     <!-- Events and gallery -->
     <div id="tab-events" class="card admin-view hidden">
       <div class="admin-panel-heading">
-        <div><p class="admin-eyebrow">LIFE TOGETHER</p><h2>Events &amp; Gallery</h2><p>Add an event date, description, and photo. Events move between upcoming and past automatically.</p></div>
+        <div><p class="admin-eyebrow">LIFE TOGETHER</p><h2>Events &amp; Gallery</h2><p>Manage scheduled events separately from standalone photos shared with the church.</p></div>
       </div>
       <div id="eventMsg" class="msg" role="status" aria-live="polite"></div>
       <div class="admin-editor-layout">
@@ -249,7 +249,7 @@
             <textarea id="eventDescription" maxlength="10000" rows="5" required></textarea>
             <label for="eventVideoUrl">Video link (YouTube or Vimeo)</label>
             <input id="eventVideoUrl" type="url" maxlength="500" placeholder="https://youtu.be/... or https://vimeo.com/...">
-            <label for="eventImage">Photo (JPEG, PNG, GIF, or WebP; max 3 MB)</label>
+            <label for="eventImage">Event cover photo (JPEG, PNG, GIF, or WebP; max 3 MB)</label>
             <input id="eventImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
             <label class="scripture-remove-image"><input id="eventRemoveImage" type="checkbox"> Remove the current photo when saving</label>
             <div class="scripture-form-actions">
@@ -261,6 +261,35 @@
         <section class="admin-list-card">
           <h3 class="scripture-admin-list-title">Published events</h3>
           <div id="eventAdminList"></div>
+        </section>
+      </div>
+      <div class="admin-section-divider" aria-hidden="true"></div>
+      <div class="admin-panel-heading">
+        <div><p class="admin-eyebrow">SHARED MOMENTS</p><h2>Photo gallery</h2><p>Publish standalone photos. The public carousel shows the newest posts first.</p></div>
+      </div>
+      <div id="galleryPhotoMsg" class="msg" role="status" aria-live="polite"></div>
+      <div class="admin-editor-layout">
+        <section class="admin-editor-card">
+          <h3 id="galleryPhotoEditorHeading">Add a gallery photo</h3>
+          <p class="admin-form-hint">Posting date is recorded automatically. Editing a photo keeps its original posting date.</p>
+          <form id="galleryPhotoForm" class="scripture-admin-form">
+            <input id="galleryPhotoId" type="hidden">
+            <label for="galleryPhotoTitle">Title</label>
+            <input id="galleryPhotoTitle" maxlength="200" required>
+            <label for="galleryPhotoCaption">Caption</label>
+            <textarea id="galleryPhotoCaption" maxlength="10000" rows="4" placeholder="Add a caption (optional)"></textarea>
+            <label for="galleryPhotoImage">Photo (JPEG, PNG, GIF, or WebP; max 3 MB)</label>
+            <input id="galleryPhotoImage" type="file" accept="image/jpeg,image/png,image/gif,image/webp" required>
+            <p class="admin-form-hint">When editing, leave the photo field empty to keep the current image.</p>
+            <div class="scripture-form-actions">
+              <button id="galleryPhotoSaveButton" class="btn" type="submit">Publish photo</button>
+              <button id="galleryPhotoCancelButton" class="btn secondary hidden" type="button" onclick="cancelGalleryPhotoEdit()">Cancel edit</button>
+            </div>
+          </form>
+        </section>
+        <section class="admin-list-card">
+          <h3 class="scripture-admin-list-title">Published gallery photos</h3>
+          <div id="galleryPhotoAdminList"></div>
         </section>
       </div>
     </div>

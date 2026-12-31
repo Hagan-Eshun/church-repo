@@ -17,7 +17,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
       <div class="section-heading">
         <div>
           <p class="eyebrow eyebrow-dark">Life together</p>
-          <h2 id="events-title">Events &amp; gallery</h2>
+          <h2 id="events-title">Events</h2>
         </div>
         <div class="event-filters" role="group" aria-label="Filter events">
           <button class="filter-button is-active" type="button" data-filter="upcoming" aria-pressed="true">Upcoming</button>
@@ -26,6 +26,25 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
       </div>
       <p id="eventStatus" class="event-status" role="status" aria-live="polite">Loading events…</p>
       <div id="eventGrid" class="event-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="photos-section" aria-labelledby="photos-title">
+      <div class="photos-section-inner">
+        <div class="photos-heading">
+          <p class="eyebrow eyebrow-dark">Shared moments</p>
+          <h2 id="photos-title">Photo gallery</h2>
+          <p>Browse photos shared by our church family, starting with the most recently posted.</p>
+        </div>
+        <p id="galleryStatus" class="event-status" role="status" aria-live="polite">Loading gallery photos…</p>
+        <div id="photoCarousel" class="photo-carousel" role="region" aria-roledescription="carousel" aria-label="Church photo gallery" hidden>
+          <div id="gallerySlide" class="gallery-slide" aria-live="polite"></div>
+          <div class="gallery-controls">
+            <button id="galleryPrevious" class="gallery-control" type="button" aria-label="Show previous photo">← Previous</button>
+            <span id="galleryPosition" class="gallery-position" aria-live="polite"></span>
+            <button id="galleryNext" class="gallery-control" type="button" aria-label="Show next photo">Next →</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 </SiteLayout>
@@ -40,10 +59,26 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
     video_embed_url: string | null;
   }
 
+  interface GalleryPhoto {
+    id: number;
+    title: string;
+    caption: string;
+    image: string;
+    created_at: string;
+  }
+
   const status = document.querySelector<HTMLElement>('#eventStatus');
   const grid = document.querySelector<HTMLElement>('#eventGrid');
+  const galleryStatus = document.querySelector<HTMLElement>('#galleryStatus');
+  const photoCarousel = document.querySelector<HTMLElement>('#photoCarousel');
+  const gallerySlide = document.querySelector<HTMLElement>('#gallerySlide');
+  const galleryPosition = document.querySelector<HTMLElement>('#galleryPosition');
+  const galleryPrevious = document.querySelector<HTMLButtonElement>('#galleryPrevious');
+  const galleryNext = document.querySelector<HTMLButtonElement>('#galleryNext');
   const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   let events: ChurchEvent[] = [];
+  let galleryPhotos: GalleryPhoto[] = [];
+  let selectedPhotoIndex = 0;
   let selectedFilter = 'upcoming';
 
   function escapeHtml(value: string) {
@@ -93,6 +128,45 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
     }).join('');
   }
 
+  function renderGalleryPhoto() {
+    if (!galleryPhotos.length) {
+      photoCarousel!.hidden = true;
+      galleryStatus!.textContent = 'No photos have been shared yet.';
+      return;
+    }
+
+    const photo = galleryPhotos[selectedPhotoIndex];
+    const postedDate = photo.created_at.slice(0, 10);
+    const date = new Date(`${postedDate}T00:00:00`);
+    const formattedDate = Number.isNaN(date.getTime())
+      ? postedDate
+      : new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
+
+    photoCarousel!.hidden = false;
+    galleryStatus!.textContent = '';
+    gallerySlide!.innerHTML = `
+      <figure class="gallery-photo-slide" aria-label="${selectedPhotoIndex + 1} of ${galleryPhotos.length}">
+        <img src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.title)}">
+        <figcaption>
+          <p class="gallery-posted-date"><time datetime="${escapeHtml(postedDate)}">Posted ${escapeHtml(formattedDate)}</time></p>
+          <h3>${escapeHtml(photo.title)}</h3>
+          ${photo.caption ? `<p class="gallery-photo-caption">${escapeHtml(photo.caption)}</p>` : ''}
+        </figcaption>
+      </figure>`;
+    galleryPosition!.textContent = `${selectedPhotoIndex + 1} of ${galleryPhotos.length}`;
+    galleryPrevious!.disabled = galleryPhotos.length < 2;
+    galleryNext!.disabled = galleryPhotos.length < 2;
+  }
+
+  galleryPrevious!.addEventListener('click', () => {
+    selectedPhotoIndex = (selectedPhotoIndex - 1 + galleryPhotos.length) % galleryPhotos.length;
+    renderGalleryPhoto();
+  });
+  galleryNext!.addEventListener('click', () => {
+    selectedPhotoIndex = (selectedPhotoIndex + 1) % galleryPhotos.length;
+    renderGalleryPhoto();
+  });
+
   filters.forEach(button => {
     button.addEventListener('click', () => {
       selectedFilter = button.dataset.filter || 'upcoming';
@@ -116,6 +190,20 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
     status!.textContent = error instanceof Error ? error.message : 'Event gallery could not be loaded.';
     grid!.innerHTML = '';
   }
+
+  try {
+    const response = await fetch('/api/gallery');
+    if (!response.ok) throw new Error(`Photo gallery could not be loaded (HTTP ${response.status}).`);
+    const result: unknown = await response.json();
+    if (!Array.isArray(result)) throw new Error('The photo gallery returned an invalid response.');
+    galleryPhotos = (result as GalleryPhoto[]).sort((first, second) =>
+      second.created_at.localeCompare(first.created_at) || second.id - first.id);
+    selectedPhotoIndex = 0;
+    renderGalleryPhoto();
+  } catch (error) {
+    galleryStatus!.textContent = error instanceof Error ? error.message : 'Photo gallery could not be loaded.';
+    photoCarousel!.hidden = true;
+  }
 </script>
 
 <style>
@@ -123,7 +211,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
   .gallery-heading { padding: 75px 24px 83px; background: #1d4338; color: white; text-align: center; }
   .eyebrow { margin: 0 0 14px; color: #efc990; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
   .eyebrow-dark { color: #9b7441; }
-  .gallery-heading h1, .section-heading h2, .event-copy h3, .empty-state h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+  .gallery-heading h1, .section-heading h2, .photos-heading h2, .event-copy h3, .gallery-photo-slide h3, .empty-state h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
   .gallery-heading h1 { margin: 0; font-size: clamp(3rem, 7vw, 5.5rem); letter-spacing: -.04em; }
   .gallery-heading > p:last-child { max-width: 580px; margin: 18px auto 0; color: #d4ded6; font-size: 1rem; line-height: 1.7; }
   .events-section { max-width: 1170px; margin: 0 auto; padding: 76px 28px 100px; }
@@ -151,14 +239,37 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
   .empty-state > span { color: #b48a54; font-size: 1.7rem; }
   .empty-state h3 { margin: 14px 0 8px; font-size: 1.65rem; }
   .empty-state p { margin: 0; color: #65756d; }
+  .photos-section { padding: 76px 28px 100px; background: #efeee8; }
+  .photos-section-inner { max-width: 1170px; margin: 0 auto; }
+  .photos-heading { margin-bottom: 30px; }
+  .photos-heading .eyebrow { margin-bottom: 10px; }
+  .photos-heading h2 { margin: 0; font-size: clamp(2.2rem, 4vw, 3.2rem); letter-spacing: -.03em; }
+  .photos-heading > p:last-child { margin: 12px 0 0; color: #65756d; line-height: 1.7; }
+  .photo-carousel { max-width: 970px; margin: 0 auto; border: 1px solid #e0e3db; background: white; }
+  .gallery-photo-slide { margin: 0; }
+  .gallery-photo-slide > img { display: block; width: 100%; max-height: 70vh; aspect-ratio: 16 / 10; object-fit: contain; background: #17352f; }
+  .gallery-photo-slide figcaption { padding: 24px clamp(20px, 4vw, 40px); }
+  .gallery-posted-date { margin: 0 0 9px; color: #896638; font-size: .78rem; font-weight: 700; }
+  .gallery-photo-slide h3 { margin: 0 0 8px; font-size: 1.7rem; }
+  .gallery-photo-caption { margin: 0; color: #65756d; line-height: 1.7; white-space: pre-wrap; }
+  .gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-top: 1px solid #e5e4dc; }
+  .gallery-control { min-height: 42px; padding: 0 15px; border: 1px solid #d6ddd5; border-radius: 3px; background: white; color: #25473c; font: inherit; cursor: pointer; }
+  .gallery-control:hover:not(:disabled) { background: #1d4338; color: white; }
+  .gallery-control:focus-visible { outline: 2px solid #dca966; outline-offset: 2px; }
+  .gallery-control:disabled { color: #89958e; cursor: default; }
+  .gallery-position { color: #63746d; font-size: .86rem; font-variant-numeric: tabular-nums; }
   @media (max-width: 850px) { .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) {
     .gallery-heading { padding-top: 60px; padding-bottom: 65px; }
     .events-section { padding: 58px 20px 74px; }
+    .photos-section { padding: 58px 20px 74px; }
     .section-heading { align-items: flex-start; flex-direction: column; }
+    .photos-heading { margin-bottom: 22px; }
     .event-grid { grid-template-columns: 1fr; }
     .event-media { aspect-ratio: 16 / 10; }
     .event-filters { width: 100%; }
     .filter-button { flex: 1; }
+    .gallery-controls { gap: 8px; padding: 12px; }
+    .gallery-control { padding: 0 10px; font-size: .85rem; }
   }
 </style>

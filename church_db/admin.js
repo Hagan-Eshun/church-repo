@@ -1,5 +1,5 @@
 Session.require('admin');
-let state = { users: [], members: [], contributions: [], audit: [], scripturePosts: [], announcements: [], events: [] };
+let state = { users: [], members: [], contributions: [], audit: [], scripturePosts: [], announcements: [], events: [], galleryPhotos: [] };
 
 function message(id, error, ok = false) {
   const box = document.getElementById(id);
@@ -191,6 +191,33 @@ function renderEvents() {
   `).join('') : '<p>No events have been published yet.</p>';
 }
 
+function renderGalleryPhotos() {
+  const target = document.getElementById('galleryPhotoAdminList');
+  const photos = [...state.galleryPhotos].sort((a, b) =>
+    String(b.created_at).localeCompare(String(a.created_at)) || Number(b.id) - Number(a.id));
+  target.innerHTML = photos.length ? photos.map(photo => {
+    const dateKey = String(photo.created_at || '').slice(0, 10);
+    const date = new Date(`${dateKey}T00:00:00`);
+    const posted = dateKey && !Number.isNaN(date.getTime())
+      ? new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(date)
+      : dateKey;
+    return `
+      <article class="scripture-admin-post">
+        <img src="${esc(photo.image)}" alt="${esc(photo.title)}">
+        <div class="scripture-admin-copy">
+          <p class="announcement-week">Posted ${esc(posted)}</p>
+          <h4>${esc(photo.title)}</h4>
+          ${photo.caption ? `<p class="announcement-content">${esc(photo.caption)}</p>` : ''}
+          <div class="scripture-form-actions">
+            <button class="btn small secondary" type="button" onclick="editGalleryPhoto(${Number(photo.id)})">Edit</button>
+            <button class="btn small danger" type="button" onclick="deleteGalleryPhoto(${Number(photo.id)})">Delete</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('') : '<p>No gallery photos have been published yet.</p>';
+}
+
 function render() {
   renderStats();
   fillMemberSelects();
@@ -200,6 +227,7 @@ function render() {
   renderScripturePosts();
   renderAnnouncements();
   renderEvents();
+  renderGalleryPhotos();
 }
 
 async function refresh() {
@@ -207,8 +235,14 @@ async function refresh() {
     const [adminState, scripturePosts, announcements, events] = await Promise.all([
       API.admin(), API.scripturePosts(), API.weeklyAnnouncements(), API.events()
     ]);
-    state = { ...adminState, scripturePosts, announcements, events };
+    state = { ...adminState, scripturePosts, announcements, events, galleryPhotos: [] };
     state.audit = state.audit || [];
+    try {
+      state.galleryPhotos = await API.galleryPhotos();
+      showGalleryPhotoMessage('');
+    } catch (error) {
+      showGalleryPhotoMessage(`Photo gallery could not be loaded: ${error.message}`);
+    }
     render();
   } catch (e) {
     message('addMsg', e.message);
@@ -303,6 +337,49 @@ async function deleteEvent(id) {
     showEventMessage('Event deleted.', true);
   } catch (error) {
     showEventMessage(error.message);
+  }
+}
+
+function showGalleryPhotoMessage(text, ok = false) {
+  const box = document.getElementById('galleryPhotoMsg');
+  box.className = text ? `msg ${ok ? 'ok' : 'err'}` : 'msg';
+  box.textContent = text;
+}
+
+function cancelGalleryPhotoEdit() {
+  document.getElementById('galleryPhotoForm').reset();
+  document.getElementById('galleryPhotoId').value = '';
+  document.getElementById('galleryPhotoImage').required = true;
+  document.getElementById('galleryPhotoSaveButton').textContent = 'Publish photo';
+  document.getElementById('galleryPhotoCancelButton').classList.add('hidden');
+  document.getElementById('galleryPhotoEditorHeading').textContent = 'Add a gallery photo';
+  showGalleryPhotoMessage('');
+}
+
+function editGalleryPhoto(id) {
+  const photo = state.galleryPhotos.find(item => Number(item.id) === Number(id));
+  if (!photo) return;
+  document.getElementById('galleryPhotoId').value = photo.id;
+  document.getElementById('galleryPhotoTitle').value = photo.title;
+  document.getElementById('galleryPhotoCaption').value = photo.caption || '';
+  document.getElementById('galleryPhotoImage').value = '';
+  document.getElementById('galleryPhotoImage').required = false;
+  document.getElementById('galleryPhotoSaveButton').textContent = 'Save changes';
+  document.getElementById('galleryPhotoCancelButton').classList.remove('hidden');
+  document.getElementById('galleryPhotoEditorHeading').textContent = 'Edit gallery photo';
+  document.getElementById('galleryPhotoTitle').focus();
+}
+
+async function deleteGalleryPhoto(id) {
+  const photo = state.galleryPhotos.find(item => Number(item.id) === Number(id));
+  if (!photo || !confirm(`Delete "${photo.title}" from the photo gallery? This cannot be undone.`)) return;
+  try {
+    await API.deleteGalleryPhoto(id);
+    if (Number(document.getElementById('galleryPhotoId').value) === Number(id)) cancelGalleryPhotoEdit();
+    await refresh();
+    showGalleryPhotoMessage('Gallery photo deleted.', true);
+  } catch (error) {
+    showGalleryPhotoMessage(error.message);
   }
 }
 
@@ -491,6 +568,34 @@ document.getElementById('eventForm').addEventListener('submit', async e => {
     showEventMessage(id ? 'Event updated.' : 'Event published.', true);
   } catch (error) {
     showEventMessage(error.message);
+  }
+});
+
+document.getElementById('galleryPhotoForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('galleryPhotoId').value;
+  const imageFile = document.getElementById('galleryPhotoImage').files[0];
+  if (!id && !imageFile) {
+    showGalleryPhotoMessage('Choose a photo to publish.');
+    return;
+  }
+  if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+    showGalleryPhotoMessage('Images must be no larger than 3 MB.');
+    return;
+  }
+  const value = {
+    title: document.getElementById('galleryPhotoTitle').value.trim(),
+    caption: document.getElementById('galleryPhotoCaption').value.trim()
+  };
+  try {
+    if (imageFile) value.image = await readImage(imageFile);
+    if (id) await API.updateGalleryPhoto(id, value);
+    else await API.addGalleryPhoto(value);
+    cancelGalleryPhotoEdit();
+    await refresh();
+    showGalleryPhotoMessage(id ? 'Gallery photo updated.' : 'Gallery photo published.', true);
+  } catch (error) {
+    showGalleryPhotoMessage(error.message);
   }
 });
 

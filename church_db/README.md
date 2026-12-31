@@ -25,7 +25,7 @@ Upload the generated `dist/` directory alongside the PHP API and server configur
 
 ## Set up the database
 
-Import `schema.sql` into the website database using phpMyAdmin. It creates all tables required by the member portal, admin dashboard, Scripture reflections, announcements, event gallery, and audit log. The statements use `CREATE TABLE IF NOT EXISTS`, so importing the file does not drop or replace existing tables or data. It does not create an administrator account.
+Import `schema.sql` into the website database using phpMyAdmin. It creates all tables required by the member portal, admin dashboard, Scripture reflections, announcements, events, standalone gallery photos, and audit log. The statements use `CREATE TABLE IF NOT EXISTS`, so importing the file does not drop or replace existing tables or data. Re-import it on an existing installation to add the standalone photo gallery table. It does not create an administrator account.
 
 To enable admin sign-in, first register the intended account through the member portal, then run this query with that account’s email:
 
@@ -35,7 +35,7 @@ UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
 
 The administrator username and password are configured separately in the server’s private `config.local.php`. Never add those credentials to this SQL file or commit them.
 
-Administrators can add, edit, and remove dated events in **Admin Dashboard → Events & gallery** without changing website source files. Each event’s date determines whether it appears under Upcoming or Past events. Optional photos can be JPEG, PNG, GIF, or WebP images up to 3 MB. Add large videos with a YouTube or Vimeo link; the gallery embeds supported links instead of uploading video files to the church host.
+Administrators can add, edit, and remove dated events and standalone gallery photos in **Admin Dashboard → Events & gallery** without changing website source files. Events and photo posts appear in separate sections on the Events & Gallery page. Event dates determine whether an event appears under Upcoming or Past events; gallery photos are shown in a carousel from newest post to oldest. Photo uploads can be JPEG, PNG, GIF, or WebP images up to 3 MB. Add large event videos with a YouTube or Vimeo link; the events section embeds supported links instead of uploading video files to the church host.
 
 If you already created the `events` table from an earlier version of this schema, add video link support once with:
 
