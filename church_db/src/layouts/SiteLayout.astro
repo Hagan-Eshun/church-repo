@@ -21,9 +21,6 @@ const { title, description, pageClass, legacyStyles = false } = Astro.props;
   </head>
   <body>
     <header class:list={["site-header", { "legacy-style-page": legacyStyles }]}>
-      {Astro.url.pathname !== "/" && Astro.url.pathname !== "/index.html" && (
-        <button class="site-back-button" type="button" aria-label="Go back" title="Go back">←</button>
-      )}
       <a class="brand" href="/" aria-label="Living Word Sanctuary home">
         <span class="brand-mark" aria-hidden="true">✦</span>
         <span>Living Word <span class="brand-light">Sanctuary</span></span>
@@ -35,6 +32,9 @@ const { title, description, pageClass, legacyStyles = false } = Astro.props;
         <a href="/reflections/">Reflections</a>
         <a class="nav-join" href="/join/">Join our family <span aria-hidden="true">↗</span></a>
       </nav>
+      {Astro.url.pathname !== "/" && Astro.url.pathname !== "/index.html" && (
+        <button class="site-back-button" type="button" aria-label="Go back" title="Go back">←</button>
+      )}
     </header>
     <a class="gallery-side-tab" href="/gallery/" aria-label="Visit the events and gallery page">
       <span aria-hidden="true">✦</span>
@@ -140,6 +140,7 @@ const { title, description, pageClass, legacyStyles = false } = Astro.props;
   .site-back-button {
     display: inline-grid;
     flex: 0 0 48px;
+    margin-left: auto;
     width: 48px;
     height: 48px;
     place-items: center;
@@ -311,10 +312,16 @@ const { title, description, pageClass, legacyStyles = false } = Astro.props;
     .footer-social { grid-column: 1 / -1; }
   }
   @media (max-width: 720px) {
-    .site-header { align-items: flex-start; flex-direction: column; gap: 16px; }
-    .site-header nav { width: 100%; flex-wrap: wrap; gap: 12px 20px; }
+    .site-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+    }
+    .site-header .brand { grid-column: 1; grid-row: 1; }
+    .site-header nav { grid-column: 1 / -1; grid-row: 2; width: 100%; flex-wrap: wrap; gap: 12px 20px; }
+    .site-header .site-back-button { grid-column: 2; grid-row: 1; margin-left: 0; }
     .site-header nav .nav-join { margin-left: auto; }
-    .site-header.legacy-style-page { align-items: flex-start; flex-direction: column; gap: 16px; }
     .site-header.legacy-style-page nav { width: 100%; flex-wrap: wrap; gap: 12px 20px; }
     .site-header.legacy-style-page nav .nav-join { margin-left: auto; }
     .footer-grid { grid-template-columns: 1fr; gap: 28px; }
