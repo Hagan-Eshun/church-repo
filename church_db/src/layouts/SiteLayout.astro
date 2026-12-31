@@ -80,7 +80,7 @@ const { title, description, pageClass, legacyStyles = false } = Astro.props;
         </section>
       </div>
       <nav aria-label="Footer navigation">
-        <a href="/">Home</a>
+        {Astro.url.pathname !== "/" && <a href="/">Home</a>}
         <a href="/gallery/">Events &amp; gallery</a>
         <a href="/announcements/">Announcements</a>
         <a href="/reflections/">Reflections</a>
